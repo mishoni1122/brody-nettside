@@ -291,7 +291,6 @@ const demos=[
  ["Les en lang kontrakt","Finn risikoer, frister og viktige punkter i en kontrakt eller et anbud.","M12 4h20v36H12z M17 12h10 M17 18h10 M17 24h6 M28 30l6 6","Frister og risiko på under ett minutt"],
  ["Skoeske med kvitteringer, sortert","Ta bilde av kvitteringsbunken og se den bli en ryddig liste med dato, beløp og kategori, klar til regnskapsføreren. Perfekt før årsoppgjøret.","M12 4h20v36l-5-4-5 4-5-4-5 4z M17 14h10 M17 20h10 M17 26h6","Bilagene klare på minutter"],
  ["Automatisk innboks","En ferdig løsning der AI sorterer henvendelser og lager svarutkast av seg selv.","M6 24h10l3 6h6l3-6h10 M6 24l5-14h22l5 14v12H6z","En smakebit på hva vi kan bygge"],
- ["Sur anmeldelse, rolig svar","Lim inn en ekte anmeldelse og se et profesjonelt svar som bygger tillit hos nye kunder.","M22 6l4.6 9.3 10.3 1.5-7.5 7.3 1.8 10.2L22 29.5l-9.2 4.8 1.8-10.2-7.5-7.3 10.3-1.5z","Proft svar på 30 sekunder"],
  ["Chatbot på nettsiden","En enkel bot som svarer på åpningstider, priser og timebestilling, også om natta.","M8 8h28v20H21l-9 8v-8H8z M15 18h.5 M22 18h.5 M29 18h.5","Kundene får svar med en gang"]
 ];
 document.getElementById('demos').innerHTML=demos.map(d=>`<article class="demo"><svg style="color:var(--gd)" viewBox="0 0 44 44" aria-hidden="true"><path d="${d[2]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>${d[0]}</h3><p>${d[1]}</p><span class="sec">${d[3]}</span></article>`).join('');
