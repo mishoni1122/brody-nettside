@@ -161,6 +161,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 .weeks h3{font-size:18px;font-weight:600;margin-bottom:4px;color:#e9edf4}
 .weeks p{margin:0;color:#a8b3c4;font-size:15px}
 @media(max-width:760px){.seg{order:3;width:100%;justify-content:center}.seg a{flex:1;text-align:center}}
+.seg button{font:600 15px Inter,"Segoe UI",system-ui,sans-serif;padding:8px 20px;border-radius:999px;border:0;background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--g);color:var(--gt)}
+.seg button:not([aria-pressed=true]):hover{color:var(--ink)}
+body:not(.mode-g) .for-g,body.mode-g .for-b{display:none!important}
+@media(max-width:760px){.seg button{flex:1;padding:10px 12px;font-size:15px}}
 @media(max-width:900px){.demos{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step.free{grid-column:1/-1}}
 @media(max-width:760px){.hero .top,.calc,.two{grid-template-columns:minmax(0,1fr)}.links{display:none}}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr);align-items:stretch}.step{margin-top:0!important;min-height:0!important;transform:none!important}.stats,.safe,form{grid-template-columns:minmax(0,1fr)}.demos{grid-template-columns:minmax(0,1fr)}.calc{border-radius:18px 18px 0 0}}
@@ -170,15 +175,17 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 <body>
 <nav><div class="in">
   <a class="logo" href="/"><img src="logo.png" alt="" width="32" height="32">Brody</a>
-  <div class="seg" role="navigation" aria-label="Velg side"><a href="/" aria-current="page">For bedrifter</a><a href="/grundere">For gründere</a></div>
-  <div class="links"><a href="#kurset">Gratiskurset</a><a href="#hjelp">Slik hjelper vi</a><a href="#trygg">Trygg bruk</a><a href="#om">Om oss</a><a href="#faq">Spørsmål</a></div>
-  <a class="btn g" href="#bestill">Bestill gratis kurs</a>
+  <div class="seg" role="group" aria-label="Velg hvem siden er for"><button type="button" data-mode-to="bedrift" aria-pressed="true">Bedrift</button><button type="button" data-mode-to="grunder" aria-pressed="false">Entreprenør</button></div>
+  <div class="links for-b"><a href="#kurset">Gratiskurset</a><a href="#hjelp">Priser</a><a href="#trygg">Trygg bruk</a><a href="#om">Om oss</a><a href="#faq">Spørsmål</a></div>
+  <div class="links for-g"><a href="#g-kurset">Gratiskurset</a><a href="#g-priser">Priser</a><a href="#g-om">Om oss</a><a href="#g-faq">Spørsmål</a></div>
+  <a class="btn g for-b" href="#bestill">Bestill gratis kurs</a><a class="btn g for-g" href="#g-bestill">Bestill gratis kurs</a>
 </div></nav>
 
+<main id="m-bedrift" class="for-b">
 <header class="band hero" id="top"><div class="in">
   <div class="top">
     <h1>Gratis AI-kurs som gir bedriften din timer tilbake hver uke</h1>
-    <div><p class="lead">På 60 minutter viser vi, live og på deres egne oppgaver, hvordan AI kan svare på kunde-e-post, skrive tilbud og lage møtereferater. For små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og resten av Østfold.</p><a class="swap" href="/grundere">Gründer eller i oppstart? Se gründersiden →</a></div>
+    <div><p class="lead">På 60 minutter viser vi, live og på deres egne oppgaver, hvordan AI kan svare på kunde-e-post, skrive tilbud og lage møtereferater. For små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og resten av Østfold.</p><a class="swap" href="/?for=entreprenor" data-mode-to="grunder">Gründer eller entreprenør? Se tilbudet for deg →</a></div>
   </div>
   <section class="calc" aria-labelledby="ct">
     <div>
@@ -250,7 +257,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
       <li>Enkle rutiner de ansatte kan følge</li>
     </ul>
     <h3 style="margin-top:28px">Passer særlig godt for bedrifter i Østfold som</h3>
-    <div class="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><a href="/grundere" style="text-decoration:none"><span>Gründere og oppstart →</span></a></div>
+    <div class="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><a href="/?for=entreprenor" data-mode-to="grunder" style="text-decoration:none"><span>Gründere og oppstart →</span></a></div>
   </div>
 </div></section>
 
@@ -296,9 +303,138 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
   </form>
 </div></section>
 
+</main>
+<main id="m-grunder" class="for-g">
+<header class="band hero" id="g-top"><div class="in">
+  <div class="top">
+    <div>
+      <p class="kick">For gründere og entreprenører</p>
+      <h1>Fra idé til første kunde, med AI som medgründer</h1>
+    </div>
+    <p class="lead">Som gründer gjør du alt selv: forretningsplan, nettside, markedsføring, salg og regnskap. På et gratis kurs på 60 minutter viser vi, på din egen idé, hvordan AI tar grovarbeidet. For gründere og nystartede i Fredrikstad, Sarpsborg, Moss og resten av Østfold, eller digitalt.</p>
+  </div>
+  <section class="calc plan" aria-labelledby="g-pt">
+    <div>
+      <h2 id="g-pt">Hvor er du nå?</h2>
+      <p>Velg fasen din og se hva AI kan gjøre for deg de neste 30 dagene.</p>
+      <div class="phase" role="radiogroup" aria-label="Fase">
+        <button type="button" role="radio" aria-checked="true" data-p="0">Jeg har en idé</button>
+        <button type="button" role="radio" aria-checked="false" data-p="1">Nystartet</button>
+        <button type="button" role="radio" aria-checked="false" data-p="2">Har de første kundene</button>
+      </div>
+      <p class="note">Dette er eksempler. På kurset lager vi planen sammen, med din idé og dine tall.</p>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="sub" id="g-pl-sub">Dine første 30 dager med AI</div>
+      <ol class="weeks" id="g-weeks"></ol>
+    </div>
+  </section>
+</div></header>
+
+<section class="band strip" aria-labelledby="g-why"><div class="in">
+  <h2 id="g-why">Du trenger ikke ansette fem personer for å komme i gang</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">1 dag</div><p>Så lang tid tok det å lage denne nettsiden med AI. Logoen vår ble også laget med AI. Vi viser deg hvordan.</p></div>
+    <div class="stat"><div class="n">0 kr</div><p>for gratiskurset. Du betaler bare hvis du vil ha mer hjelp etterpå, og prisen avtales alltid på forhånd.</p></div>
+    <div class="stat"><div class="n">60 min</div><p>med live demoer på din idé, ikke på generelle eksempler. Du går hjem med en plan og ferdige ledetekster.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="g-kurset" aria-labelledby="g-k"><div class="in two">
+  <div>
+    <h2 id="g-k">Gratiskurset for gründere (60 minutter)</h2>
+    <p class="lead">Alene, sammen med medgründeren din, eller i en gruppe med andre gründere. Vi møtes i Østfold eller digitalt. Før kurset tar vi en telefon på 15 minutter om idéen din og hva som stopper deg nå.</p>
+    <p>Du får med deg en prompt-pakke for gründere, med ferdige ledetekster til forretningsplan, markedsføring og salg, og en gratis oppfølging på 20 minutter etter to uker.</p>
+    <p>Driver du et gründernettverk, en inkubator eller et kontorfellesskap? Vi holder gjerne kurset for hele gruppen.</p>
+    <a class="btn" href="#g-bestill">Finn en dato</a>
+  </div>
+  <ol class="agenda">
+    <li><span class="t">0–10<small> min</small></span><div><h3>Hva AI kan gjøre for en gründer</h3><p>Kort og uten teknisk prat. Hvilke verktøy som er verdt pengene, og hvilke du kan droppe.</p></div></li>
+    <li><span class="t">10–35<small> min</small></span><div><h3>Tre live demoer på din idé</h3><p>For eksempel forretningsplan, nettsidetekst eller første salgsmelding, laget mens du ser på.</p></div></li>
+    <li><span class="t">35–45<small> min</small></span><div><h3>Trygg bruk</h3><p>Hva du ikke bør lime inn, og hva du bør sjekke før du bruker tekst og bilder laget med AI.</p></div></li>
+    <li><span class="t">45–55<small> min</small></span><div><h3>Din 30-dagers plan</h3><p>Vi setter opp de neste stegene sammen, så du vet hva du skal gjøre i morgen.</p></div></li>
+    <li><span class="t">55–60<small> min</small></span><div><h3>Prompt-pakke og neste steg</h3><p>Du får verktøyene med deg, og vi avtaler oppfølging hvis du ønsker det.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="band strip" aria-labelledby="g-d"><div class="in">
+  <h2 id="g-d">Dette kan vi vise deg</h2>
+  <p class="lead">Et utvalg av demoene for gründere. Vi velger tre som passer din idé.</p>
+  <div class="demos" id="g-demos"></div>
+</div></section>
+
+<section class="band" id="g-priser" aria-labelledby="g-hj"><div class="in">
+  <h2 id="g-hj">Tjenester og priser for gründere</h2>
+  <p class="lead">Gründerpriser, laget for et stramt budsjett. Kurset er gratis og uten forpliktelser. Prisene er veiledende og avtales alltid på forhånd.</p>
+  <div class="steps" id="g-steps"></div>
+  <p class="mute small">Driver du en etablert bedrift med ansatte? <a href="/#hjelp">Se tjenester og priser for bedrifter</a>.</p>
+</div></section>
+
+<section class="band strip" aria-labelledby="g-fit"><div class="in two">
+  <div>
+    <h2 id="g-fit">Passer for deg som</h2>
+    <p class="lead">Du trenger ingen teknisk bakgrunn. Har du en mobil og en idé, er du klar.</p>
+  </div>
+  <div>
+    <ul class="safe">
+      <li>Har en idé, men ikke vet hvor du skal begynne</li>
+      <li>Nettopp har startet enkeltpersonforetak eller AS</li>
+      <li>Gjør alt selv og mangler timer i døgnet</li>
+      <li>Vil ha nettside og markedsføring uten å betale byrå</li>
+      <li>Skal søke om støtte eller lån og trenger en plan</li>
+      <li>Vil bruke AI trygt fra første dag</li>
+    </ul>
+    <div class="tags"><span>Håndverkere som starter for seg selv</span><span>Frisører og hudpleiere</span><span>Nettbutikker</span><span>Konsulenter og frilansere</span><span>Kafé og mat</span><span>Treningsinstruktører</span><span>Kreative yrker</span><span>Tech og app-idéer</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="g-om" aria-labelledby="g-om-h"><div class="in two">
+  <div>
+    <h2 id="g-om-h">Vi er gründere selv</h2>
+    <p class="lead">Brody er et nytt selskap i Østfold. Vi bruker AI hver dag til å bygge vår egen bedrift, og viser deg nøyaktig hvordan.</p>
+    <p>Nettsiden, logoen, kursmateriellet og innleggene våre er laget med hjelp fra AI. Det vi lærer underveis, deler vi med deg.</p>
+  </div>
+  <div class="team">
+    <div class="who"><img class="av" src="linnea.png" alt="Portrett av Linnea Johansen" width="120" height="120"><div><h3>Linnea Johansen</h3><p class="role">Ingeniør og Lean Black Belt</p><p class="bio">Spesialist i innovasjon og effektivisering, bærekraftige løsninger og prosjektledelse, fra både internasjonale og lokale prosjekter.</p></div></div>
+    <div class="who"><img class="av" src="mihail.png" alt="Portrett av Mihail Mihaylov" width="120" height="120"><div><h3>Mihail Mihaylov</h3><p class="role">Data og maskinlæring</p><p class="bio">Jobber med datahåndtering, maskinlæring og effektivisering, og har bred erfaring med nettverksbygging og kundeservice.</p></div></div>
+    <div class="who"><img class="av" src="dennis.png" alt="Portrett av Dennis Johansen" width="120" height="120"><div><h3>Dennis Johansen</h3><p class="role">AI- og cybersikkerhetsspesialist</p><p class="bio">Jobber med kunstig intelligens og cybersikkerhet, og passer på at AI tas i bruk på en trygg måte.</p></div></div>
+  </div>
+</div></section>
+
+<section class="band strip" id="g-faq" aria-labelledby="g-fq"><div class="in two">
+  <div><h2 id="g-fq">Vanlige spørsmål fra gründere</h2><p class="lead">Finner du ikke svaret? Ta kontakt, så svarer vi raskt.</p></div>
+  <div id="g-qa"></div>
+</div></section>
+
+<section class="band book" id="g-bestill" aria-labelledby="g-b"><div class="in two">
+  <div>
+    <h2 id="g-b">Bestill et gratis gründerkurs</h2>
+    <p class="lead">Fyll inn skjemaet, så ringer vi deg for en kort prat om idéen din. Kurset tar 60 minutter, i Østfold eller digitalt.</p>
+    <div class="contact">
+      <span><b>Kontaktperson:</b> Mihail Mihaylov</span>
+      <span><b>Telefon:</b> <a href="tel:+4790147078">901 47 078</a></span>
+      <span><b>E-post:</b> <a href="mailto:post@brody.no">post@brody.no</a></span>
+    </div>
+  </div>
+  <form id="g-frm" name="grunder" method="POST" data-netlify="true" netlify-honeypot="bot" novalidate>
+    <input type="hidden" name="form-name" value="grunder"><p hidden><label>Ikke fyll ut: <input name="bot"></label></p>
+    <div class="f"><label for="g-fn">Navn</label><input type="text" id="g-fn" name="navn" autocomplete="name" required></div>
+    <div class="f"><label for="g-fe">E-post</label><input type="email" id="g-fe" name="epost" autocomplete="email" required></div>
+    <div class="f"><label for="g-fp">Telefon</label><input type="tel" id="g-fp" name="telefon" autocomplete="tel"></div>
+    <div class="f"><label for="g-fs">Hvor er du nå?</label><select id="g-fs" name="fase"><option>Jeg har en idé</option><option>Nystartet (under 1 år)</option><option>Har de første kundene</option></select></div>
+    <div class="f"><label for="g-fc">Idé eller bransje</label><input type="text" id="g-fc" name="ide" placeholder="For eksempel nettbutikk eller frisør"></div>
+    <div class="f"><label for="g-fm">Hvor vil du ha kurset?</label><select id="g-fm" name="sted"><option>I Østfold</option><option>Digitalt</option><option>Usikker</option></select></div>
+    <div class="f w"><label for="g-ft">Hva trenger du mest hjelp med?</label><textarea id="g-ft" name="hjelp" placeholder="For eksempel forretningsplan, nettside eller de første kundene"></textarea></div>
+    <div class="f w"><button class="btn g" type="submit">Send forespørsel</button></div>
+    <div class="ok" id="g-ok" role="status"></div>
+  </form>
+</div></section>
+
+</main>
+
 <footer class="band" style="padding-block:28px"><div class="in">
-  <span>Brody · AI-kurs og effektivisering for små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og Østfold · Telefon 901 47 078</span>
-  <span><a href="/grundere">For gründere</a> · Org.nr. kommer · <a href="personvern.html">Personvern</a></span>
+  <span>Brody · AI-kurs for bedrifter, gründere og entreprenører i Fredrikstad, Sarpsborg, Moss og Østfold · Telefon 901 47 078</span>
+  <span><a href="/" data-mode-to="bedrift">For bedrifter</a> · <a href="/?for=entreprenor" data-mode-to="grunder">For entreprenører</a> · Org.nr. kommer · <a href="personvern.html">Personvern</a></span>
 </div></footer>
 
 <script>
@@ -366,6 +502,106 @@ frm.addEventListener('submit',e=>{
    .then(res=>{if(!res.ok)throw 0;frm.querySelectorAll('input,select,textarea').forEach(x=>{if(x.type!=='hidden')x.value=x.tagName==='SELECT'?x.value:''});ok.textContent=`Takk, ${n}! Vi har fått forespørselen fra ${c} og ringer deg innen to arbeidsdager.`})
    .catch(()=>{ok.textContent='Noe gikk galt. Prøv igjen, eller send oss en e-post.'});
 });
+}
+
+
+{
+const plans=[
+ {sub:"Fra idé til lansering på 30 dager",w:[
+  ["Uke 1","Test idéen","AI hjelper deg å beskrive kunden, finne konkurrentene og lage fem spørsmål du stiller ekte kunder."],
+  ["Uke 2","Forretningsplan og budsjett","Første utkast til plan og budsjett fra dine stikkord. Du sjekker tallene og tar valgene."],
+  ["Uke 3","Navn, logo og nettside","Navneforslag, logo-prompter og en enkel nettside med tekst som selger."],
+  ["Uke 4","De første kundene","Salgsmelding, innlegg til sosiale medier og en liste over hvem du skal kontakte først."]]},
+ {sub:"Fra nystartet til fast rutine på 30 dager",w:[
+  ["Uke 1","Rydd i papirene","Mal for tilbud og faktura, og en enkel rutine for kvitteringer til regnskapet."],
+  ["Uke 2","Synlig på nett","Nettsidetekst, Google-profil og en innleggsplan for en hel måned."],
+  ["Uke 3","Salg som går av seg selv","E-postmaler for henvendelser, oppfølging og tilbud, i din egen tone."],
+  ["Uke 4","Søknader og støtte","Utkast til søknad om støtte eller lån, med tall du selv har kontrollert."]]},
+ {sub:"Fra de første kundene til vekst på 30 dager",w:[
+  ["Uke 1","Svar raskere","Svarutkast til kunde-e-post og meldinger, og faste svar på vanlige spørsmål."],
+  ["Uke 2","Få kundene tilbake","Oppfølging, anmeldelser og nyhetsbrev som skriver seg nesten selv."],
+  ["Uke 3","Mer tid til kundene","Booking, timelister og rapporter som tar minutter i stedet for timer."],
+  ["Uke 4","Klar til å ansette?","Stillingsannonse, intervjuspørsmål og opplæringsplan for den første ansatte."]]}
+];
+const weeks=document.getElementById('g-weeks'),sub=document.getElementById('g-pl-sub');
+const btns=[...document.querySelectorAll('#m-grunder .phase button')];
+const show=i=>{
+  btns.forEach((b,j)=>b.setAttribute('aria-checked',String(i===j)));
+  sub.textContent=plans[i].sub;
+  weeks.innerHTML=plans[i].w.map(w=>`<li><span class="wk">${w[0]}</span><div><h3>${w[1]}</h3><p>${w[2]}</p></div></li>`).join('');
+};
+btns.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
+show(0);
+
+const demos=[
+ ["Forretningsplan på en kveld","Skriv stikkord om idéen din og få et ryddig førsteutkast. Du skjerper det og står for tallene.","M10 4h18l8 8v28H10z M28 4v8h8 M16 22h14 M16 28h14 M16 34h8","Første utkast på 10 minutter"],
+ ["Hvem er kundene dine?","Kundeprofil, konkurrenter og prisnivå, satt opp som en oversikt du kan sjekke videre.","M22 6a7 7 0 1 1 0 14a7 7 0 0 1 0-14z M8 38c2-8 8-12 14-12s12 4 14 12","Kjenn markedet før du starter"],
+ ["Budsjett uten formelskrekk","Beskriv inntekter og kostnader med vanlige ord og få et budsjett i Excel. En rådgiver eller regnskapsfører bør se over.","M6 38h32 M10 38V24 M18 38V14 M26 38V20 M34 38V8","Tall du forstår"],
+ ["Navn og logo","Navneforslag og ledetekster til logo. Vår egen logo ble laget slik, og vi viser deg hvordan.","M22 4l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z","Fra idé til profil på en ettermiddag"],
+ ["Nettside på en dag","Denne nettsiden ble laget med AI på én dag. Vi viser deg veien fra tom side til publisert.","M4 8h36v28H4z M4 15h36 M9 11.5h.5 M13 11.5h.5 M10 22h14 M10 28h20","Synlig på nett med en gang"],
+ ["En måned med innlegg","Innleggsplan, tekster og bildeideer til sosiale medier for en hel måned, på under en time.","M6 10h32v28H6z M6 18h32 M14 6v8 M30 6v8 M12 24h4 M20 24h4 M28 24h4 M12 30h4 M20 30h4","Markedsføring uten byrå"],
+ ["Første salgsmelding","E-post og pitch til de første kundene, til banken eller til en investor, i din egen stemme.","M6 10h32v24H6z M6 10l16 13 16-13","Klar til å selge"],
+ ["Søknad om støtte","Utkast til søknad om oppstartsstøtte eller lån, bygd på planen din. Du kontrollerer hvert tall.","M12 4h20v36H12z M17 12h10 M17 18h10 M17 24h6 M28 30l6 6","Mindre skrivetid, bedre søknad"]
+];
+document.getElementById('g-demos').innerHTML=demos.map(d=>`<article class="demo"><svg style="color:var(--gd)" viewBox="0 0 44 44" aria-hidden="true"><path d="${d[2]}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>${d[0]}</h3><p>${d[1]}</p><span class="sec">${d[3]}</span></article>`).join('');
+
+const steps=[
+ ["Start","Gratis gründerkurs","60 minutter med live demoer på din idé. Alene eller i gruppe.","0 kr","free"],
+ ["Steg 1","Gründerworkshop","3 timer der vi lager forretningsplan, budsjett og 30-dagers plan sammen med AI.","fra 1 990 kr",""],
+ ["Steg 2","Lanseringspakke","Navn og logo, enkel nettside og oppsett av sosiale medier, laget med AI.","fra 4 900 kr",""],
+ ["Steg 3","Automatisering","Kundehenvendelser, booking, tilbud og faktura som går nesten av seg selv. Fastpris per løsning.","fra 3 900 kr",""],
+ ["Steg 4","AI-mentor","En time i måneden og svar på spørsmål underveis, mens bedriften vokser.","fra 790 kr/mnd",""]
+];
+document.getElementById('g-steps').innerHTML=steps.map(s=>`<div class="step ${s[4]}"><span class="k">${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p><span class="p">${s[3]}</span></div>`).join('');
+
+const qa=[
+ ["Jeg har bare en idé, ikke et selskap. Passer kurset?","Ja. Kurset passer like godt i idéfasen. Da bruker vi demoene til å teste idéen og lage en plan for de første stegene."],
+ ["Hva er haken med et gratis kurs?","Ingen hake. Du får et nyttig kurs og en prompt-pakke du kan bruke med en gang. Vil du ha mer hjelp etterpå, kan vi snakke om det, men det er helt frivillig."],
+ ["Kan AI skrive forretningsplanen for meg?","AI lager et godt førsteutkast på kort tid. Men du må kjenne tallene og ta valgene selv. Banken og investorer merker forskjell på en plan du står for og en du har kopiert."],
+ ["Er det trygt å legge idéen min inn i en AI-tjeneste?","Trygg bruk har en egen del i kurset. Vi viser hvilke innstillinger du bør slå på, og hva du ikke bør lime inn."],
+ ["Holder dere kurs for grupper?","Ja, gjerne for gründernettverk, inkubatorer, kontorfellesskap og kurs for nyetablerere."],
+ ["Må jeg ha teknisk kompetanse?","Nei. Har du en mobil eller en PC og en idé, er du klar. Vi forklarer alt uten teknisk prat."]
+];
+document.getElementById('g-qa').innerHTML=qa.map((q,i)=>`<details${i===0?' open':''}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+const frm=document.getElementById('g-frm'),ok=document.getElementById('g-ok');
+frm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=document.getElementById('g-fn').value.trim(),em=document.getElementById('g-fe').value.trim();
+  ok.classList.add('show');
+  if(!n||!em||!em.includes('@')){ok.textContent='Fyll inn navn og en gyldig e-postadresse.';return}
+  if(/claude\.ai|claudeusercontent|artifact/.test(location.hostname)){ok.textContent=`Takk, ${n}! Dette er en forhåndsvisning, så skjemaet sender ikke noe her.`;return}
+  ok.textContent='Sender …';
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(frm)).toString()})
+   .then(res=>{if(!res.ok)throw 0;frm.querySelectorAll('input,textarea').forEach(x=>{if(x.type!=='hidden')x.value=''});ok.textContent=`Takk, ${n}! Vi har fått forespørselen din og ringer deg innen to arbeidsdager.`})
+   .catch(()=>{ok.textContent='Noe gikk galt. Prøv igjen, eller send oss en e-post.'});
+});
+}
+
+
+{
+const meta={
+ bedrift:{t:document.title,d:document.querySelector('meta[name=description]').content},
+ grunder:{t:"Gratis AI-kurs for gründere og entreprenører i Østfold | Brody",d:"Gratis AI-kurs på 60 minutter for gründere og entreprenører i Fredrikstad, Sarpsborg og Moss. Lær å bruke AI til forretningsplan, nettside, markedsføring og salg. Gründerpriser."}
+};
+const setMode=(m,push)=>{
+  document.body.classList.toggle('mode-g',m==='grunder');
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modeTo===m)));
+  document.title=meta[m].t;document.querySelector('meta[name=description]').content=meta[m].d;
+  if(push){const u=new URL(location.href);if(m==='grunder')u.searchParams.set('for','entreprenor');else u.searchParams.delete('for');u.hash='';history.replaceState(null,'',u)}
+  try{localStorage.setItem('brody-mode',m)}catch(e){}
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-mode-to]');if(!el)return;
+  e.preventDefault();setMode(el.dataset.modeTo,true);
+  const h=el.getAttribute('href')||'';const t=h.includes('#')&&document.getElementById(h.split('#')[1]);
+  if(t)t.scrollIntoView();else window.scrollTo({top:0});
+});
+const q=new URLSearchParams(location.search).get('for');
+let start='bedrift';
+if(q&&/entrepren|grunder|gründer/i.test(q))start='grunder';
+else if(location.hash.startsWith('#g-'))start='grunder';
+setMode(start,false);
 }
 </script>
 </body>
