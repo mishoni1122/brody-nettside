@@ -142,6 +142,25 @@ textarea{min-height:96px;resize:vertical}
 .contact b{font-weight:600}
 footer{border-top:1px solid var(--line)}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.seg a{text-decoration:none;font-weight:600;font-size:14px;padding:6px 14px;border-radius:999px;color:var(--mute);white-space:nowrap}
+.seg a[aria-current=page]{background:var(--g);color:var(--gt)}
+.seg a:not([aria-current]):hover{color:var(--ink)}
+.kick{font-weight:600;color:var(--gd);margin:0 0 10px;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.small{font-size:15px;margin-top:18px}
+.swap{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-weight:600;color:var(--gd);text-decoration:none}
+.swap:hover{text-decoration:underline}
+.phase{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.phase button{font:600 15px Inter,"Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #2b3340;background:#151a22;color:#e9edf4;cursor:pointer}
+.phase button[aria-checked=true]{background:#7aa2ff;border-color:#7aa2ff;color:#0b0f16}
+.phase button:focus-visible{outline:3px solid #7aa2ff;outline-offset:2px}
+.weeks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.weeks li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #2b3340}
+.weeks li:first-child{border-top:0;padding-top:0}
+.weeks .wk{font:700 15px Inter,"Segoe UI",system-ui,sans-serif;color:#93b4ff;padding-top:2px}
+.weeks h3{font-size:18px;font-weight:600;margin-bottom:4px;color:#e9edf4}
+.weeks p{margin:0;color:#a8b3c4;font-size:15px}
+@media(max-width:760px){.seg{order:3;width:100%;justify-content:center}.seg a{flex:1;text-align:center}}
 @media(max-width:900px){.demos{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step.free{grid-column:1/-1}}
 @media(max-width:760px){.hero .top,.calc,.two{grid-template-columns:minmax(0,1fr)}.links{display:none}}
 @media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr);align-items:stretch}.step{margin-top:0!important;min-height:0!important;transform:none!important}.stats,.safe,form{grid-template-columns:minmax(0,1fr)}.demos{grid-template-columns:minmax(0,1fr)}.calc{border-radius:18px 18px 0 0}}
@@ -150,7 +169,8 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 </head>
 <body>
 <nav><div class="in">
-  <a class="logo" href="#top"><img src="logo.png" alt="" width="32" height="32">Brody</a>
+  <a class="logo" href="/"><img src="logo.png" alt="" width="32" height="32">Brody</a>
+  <div class="seg" role="navigation" aria-label="Velg side"><a href="/" aria-current="page">For bedrifter</a><a href="/grundere">For gründere</a></div>
   <div class="links"><a href="#kurset">Gratiskurset</a><a href="#hjelp">Slik hjelper vi</a><a href="#trygg">Trygg bruk</a><a href="#om">Om oss</a><a href="#faq">Spørsmål</a></div>
   <a class="btn g" href="#bestill">Bestill gratis kurs</a>
 </div></nav>
@@ -158,7 +178,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 <header class="band hero" id="top"><div class="in">
   <div class="top">
     <h1>Gratis AI-kurs som gir bedriften din timer tilbake hver uke</h1>
-    <p class="lead">På 60 minutter viser vi, live og på deres egne oppgaver, hvordan AI kan svare på kunde-e-post, skrive tilbud og lage møtereferater. For små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og resten av Østfold.</p>
+    <div><p class="lead">På 60 minutter viser vi, live og på deres egne oppgaver, hvordan AI kan svare på kunde-e-post, skrive tilbud og lage møtereferater. For små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og resten av Østfold.</p><a class="swap" href="/grundere">Gründer eller i oppstart? Se gründersiden →</a></div>
   </div>
   <section class="calc" aria-labelledby="ct">
     <div>
@@ -230,7 +250,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
       <li>Enkle rutiner de ansatte kan følge</li>
     </ul>
     <h3 style="margin-top:28px">Passer særlig godt for bedrifter i Østfold som</h3>
-    <div class="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><span>Gründere og oppstart</span></div>
+    <div class="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><a href="/grundere" style="text-decoration:none"><span>Gründere og oppstart →</span></a></div>
   </div>
 </div></section>
 
@@ -278,7 +298,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-betwe
 
 <footer class="band" style="padding-block:28px"><div class="in">
   <span>Brody · AI-kurs og effektivisering for små og mellomstore bedrifter i Fredrikstad, Sarpsborg, Moss og Østfold · Telefon 901 47 078</span>
-  <span>Org.nr. kommer · <a href="personvern.html">Personvern</a></span>
+  <span><a href="/grundere">For gründere</a> · Org.nr. kommer · <a href="personvern.html">Personvern</a></span>
 </div></footer>
 
 <script>
