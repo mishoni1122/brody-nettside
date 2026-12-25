@@ -67,3 +67,5 @@
 /* Kapittellinjen hører til turen. */
 [data-over-innhold] :is(.journey-rail, .journey-cue) { opacity: 0; visibility: hidden; }
 [data-dekket] .journey-backdrop { visibility: hidden; }
+/* Smalt vindu: overskriften trenger plassen kapittelordene står på. */
+@media (min-width: 768px) and (max-width: 1240px) { .journey-rail { display: none; } }
