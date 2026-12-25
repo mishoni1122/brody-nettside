@@ -7,7 +7,7 @@
 
 1. Tekster og priser: `kilde/components/innhold/` (`Bedrift.js`, `Entreprenor.js`, `lister.js`). Teksten over 3D-pulten: `kilde/components/journey/routes/copy.js`.
 2. `cd kilde && npm install && npm test && npm run build`
-3. Kopier resultatet: `rsync -a --delete kilde/out/ site/`
+3. Kopier resultatet: `rm -rf site && cp -r kilde/out site`
 4. Commit både `kilde/` og `site/`. Push til `main` går rett til brody.no.
 
 Skjemaene bruker Netlify Forms. Nye felt må også inn i `kilde/public/__forms.html`.
