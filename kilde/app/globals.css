@@ -275,7 +275,7 @@ body:has(.theme-picker) .site-footer {
 }
 
 /* ---- Brody ---- */
-html { scroll-behavior: smooth; scroll-padding-top: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 html[data-mode="bedrift"] .for-g, html[data-mode="grunder"] .for-b { display: none !important; }
 :focus-visible { outline: 3px solid var(--j-accent); outline-offset: 3px; }
