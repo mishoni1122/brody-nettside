@@ -32,9 +32,10 @@ const veiFra = (nr, tall) => {
   return veier.get(navn)
 }
 
-function start(id, tall) {
+function start(id, tall, trykk) {
   tur.vei = rute({ pos: last.pos.slice(), look: last.look.slice(), fov: last.fov }, id, stedet(null, tall), tall)
   tur.id = id
+  tur.trykk = trykk
   tur.share = 0
   tur.time = Math.min(3.4, 1.1 + tur.vei.pos.getLength() * 0.14)
   rull.s = Math.max(0, REKKE.indexOf(id))
@@ -48,11 +49,11 @@ export function eye(pos, look, fov, tall, delta) {
   if (sett !== HOPP.nr) {
     sett = HOPP.nr
     if (still) rull.s = Math.max(0, REKKE.indexOf(HOPP.id))
-    else start(HOPP.id, tall)
+    else start(HOPP.id, tall, true)
   } else if (tur.share === 1 && !forbi) {
     if (still) rull.s = Math.round(mal)
     // Langt unna (en lenke eller rullefeltet) går det rett dit, uten innom hvert rom.
-    else if (Math.abs(mal - rull.s) > 1.7) start(REKKE[Math.round(mal)], tall)
+    else if (Math.abs(mal - rull.s) > 1.7) start(REKKE[Math.round(mal)], tall, false)
     else {
       const bak = mal - rull.s
       const steg = Math.min(Math.abs(bak) * (1 - Math.exp(-dt * 7)), FART * (1 + bak * bak) * dt)
@@ -66,7 +67,8 @@ export function eye(pos, look, fov, tall, delta) {
     wide = paRuta(tur.vei, ease(tur.share), pos, look)
     stirShadows()
     rull.hvile = true
-    erI(forbi ? null : tur.id)
+    // Etter et trykk vet siden straks hvor turen går. Etter rulling kommer panelet når øyet er framme.
+    erI(forbi || !(tur.trykk || tur.share > 0.75) ? null : tur.id)
   } else {
     rull.fra = Math.min(SISTE - 1, Math.floor(rull.s))
     const del = rull.s - rull.fra
