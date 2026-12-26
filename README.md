@@ -5,7 +5,7 @@
 
 ## Endre noe
 
-1. Tekster og priser: `kilde/components/innhold/` (`Bedrift.js`, `Entreprenor.js`, `lister.js`). Teksten over 3D-pulten: `kilde/components/journey/routes/copy.js`.
+1. Tekster og priser: `kilde/components/innhold/` (`Bedrift.js`, `Entreprenor.js`, `lister.js`). Rommene på kontoret (skilt, hjelp, tilbud og priser, også skjermene i 3D): `kilde/data/kontor.js`. Overskriften i hallen: `kilde/components/journey/routes/copy.js`. Selve kontoret: `kilde/components/journey/world/world.js` og `kilde/components/journey/kontor/`.
 2. `cd kilde && npm install && npm test && npm run build`
 3. Kopier resultatet: `rm -rf site && cp -r kilde/out site`
 4. Commit både `kilde/` og `site/`. Push til `main` går rett til brody.no.

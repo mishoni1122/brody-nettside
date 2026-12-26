@@ -186,40 +186,12 @@ body:has(.journey-main) .site-header::before {
    band.) */
 @media (orientation: portrait) {
   .journey-poster {
-    height: 64%;
-    object-position: 70% 50%;
-  }
-
-  .journey-root.journey-root:has(.journey-poster) .journey-main::after {
-    height: auto;
-    background: linear-gradient(transparent 44%, var(--journey-scrim) 63.8%);
-    content: "";
-    inset: 0;
-    opacity: 1;
+    height: 100%;
+    object-position: 43% 50%;
   }
 
   .journey-root:has(.journey-beat--opening.journey-beat--right) .journey-poster {
     object-position: 30% 50%;
-  }
-}
-
-/* And the copy stands at the foot there, in the room under the still and in the full shade, on every
-   page: a site that sets its words at the head of a phone, or shades them less, does so for its scene.
-   (Said with the root twice, so that it outranks what the site's own sheet says of its scene.) */
-@media (max-width: 767px) and (min-height: 481px), (orientation: portrait) {
-  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main {
-    --journey-start: 0.9;
-    --journey-shade-foot: 88%;
-  }
-
-  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main .journey-beat {
-    justify-content: flex-end;
-  }
-
-  .journey-root.journey-root[data-flat]:has(.journey-poster) .journey-main .journey-beat .journey-panel {
-    position: sticky;
-    top: auto;
-    bottom: 4.2rem;
   }
 }
 

@@ -1,392 +1,367 @@
-// An evening desk at ten times life: ten centimetres of the real thing are a metre here, so a
-// visitor stands as high as a coffee cup. Everything fixed is built below, in one geometry. What needs
-// a material of its own (the walnut's figure, the tooled leather, the paper and its ink, the green
-// glass, the pen, the rain on the window) is drawn by the page's own scene, desk/Desk.js, in the
-// places desk/plan.js gives them both.
-//
-// Plain data, with three.js used only for geometry, so the tests can load it in Node.
+// Brodys kontor om dagen: en høy hall med hovedpulten og tilbudsskjermen midt på veggen, fire dører
+// inn til hver sin avdeling, og et møterom bak glass. Målene står i kontor/plan.js. Dørene, glasset
+// og alt som vises på skjermer og tavler tegnes av kontor/Kontor.js.
 import * as THREE from "three"
 import { createBuilder, seeded } from "./build.js"
-import { BLOTTER, BULB, CUP, LAMP, LAPTOP, SCREEN, TOP, WELL, WINDOW } from "../desk/plan.js"
-import { BOOK, leafAt, onPage } from "../desk/page.js"
+import { grow, leaf } from "./flora.js"
+import { DESK, DOOR, HIGH, LEFT, RIGHT, ROOMS, ROOM_HIGH, SCREEN, TAVLE } from "../kontor/plan.js"
 
-const random = seeded(20261223)
-const loose = (much) => (random() * 2 - 1) * much
-const mix = (a, b, u) => a + (b - a) * u
-const tone = new THREE.Color()
-const mixed = (from, to, u) => `#${tone.set(from).lerp(new THREE.Color(to), Math.min(1, Math.max(0, u))).getHexString()}`
+const BLUE = "#1f4fd8"
+const WALL = { color: "#eef0f2", is: "plaster", rough: 0.92, bump: 0.3 }
+const OAK = { color: "#b98d62", is: "wood" }
+const WALNUT = { color: "#7a5236", is: "wood" }
+const FLOOR = { color: "#c9ab86", is: "planks", rough: 0.5, bump: 0.4 }
+const WHITE = { color: "#f4f5f7", is: "painted", rough: 0.4 }
+const BLACK = { color: "#1b1e24", is: "painted", rough: 0.5 }
+const STEEL = { color: "#c3c8ce", is: "brushed" }
+const FELT = { color: "#5d6a80", is: "twill" }
 
-const PAINT = {
-  brass: "#d8b668", brassOld: "#a98a48", porcelain: "#f3f0e7", gold: "#e2bf62",
-  frame: "#3a4354", curtain: "#26406f", wall: "#2a3140", linen: "#23272f", leaf: "#efe8d6", edge: "#d9cfb6",
-  alloy: "#aeb3b8", key: "#14161a", bezel: "#07080a", resin: "#0a0a0c", thread: "#efe7d2",
-}
+const b = createBuilder({ edge: 0.006 })
+const random = seeded(11)
+const TOP = 0.74
 
-const b = createBuilder()
-
-// ---------------------------------------------------------------- the room behind
-// The wall under the window, the sill, the frame and its glazing bars, each with a moulded edge.
-{
-  const { z, from, to, sill, bars, rail, top } = WINDOW
-  const paint = { color: PAINT.frame, rough: 0.42, is: "painted", size: 10, edge: 0.03 }
-  b.box(to - from + 6, sill + 0.6, 0.4, { ...paint, at: [(from + to) / 2, -0.75, z + 0.4], color: PAINT.wall, rough: 0.7 })
-  b.box(to - from + 3, 0.16, 0.72, { ...paint, at: [(from + to) / 2, sill - 0.22, z + 0.36], edge: 0.06 })
-  const bar = (at, size, thick) => {
-    b.box(size[0], size[1], 0.16, { ...paint, at: [at[0], at[1], z + 0.02], edge: 0.02 })
-    b.box(size[0] * thick, size[1] * (thick === 1 ? 1 : 1), 0.12, { ...paint, at: [at[0], at[1], z + 0.16], edge: 0.045 })
-  }
-  for (const x of bars) bar([x, sill - 0.06], [0.3, top - sill], 0.5)
-  b.box(to - from, 0.42, 0.24, { ...paint, at: [(from + to) / 2, sill - 0.06, z + 0.04], edge: 0.05 })
-  b.box(to - from, 0.3, 0.16, { ...paint, at: [(from + to) / 2, rail, z + 0.02], edge: 0.02 })
-  b.box(to - from, 0.13, 0.12, { ...paint, at: [(from + to) / 2, rail + 0.085, z + 0.16], edge: 0.045 })
-}
-
-// A heavy curtain drawn back to the left: folds of every width, gathered closer toward its edge.
-{
-  const rows = []
-  const folds = 260
-  for (let row = 0; row <= 10; row++) {
-    const y = -0.9 + row * 1.15
-    rows.push(Array.from({ length: folds }, (_, at) => {
-      const u = at / (folds - 1)
-      const deep = 0.17 + 0.09 * Math.sin(u * 9 + 1.7)
-      const wave = Math.sin(u * 82 + 1.4 * Math.sin(u * 13 + 0.6) + 0.12 * Math.sin(y * 0.7 + u * 20))
-      const wide = 4.6 - 0.25 * Math.cos(y * 0.33)
-      return [-10.4 + u * wide + 0.05 * wave, y, -4.62 + deep * (wave + 0.3 * Math.sin(u * 190 + y * 0.3)) + 0.1 * Math.sin(u * 5)]
-    }))
-  }
-  const cloth = { fine: 1, thick: 0.05, color: PAINT.curtain, is: "velvet", size: 6, rough: 0.9, sheen: 0.8, flip: true }
-  b.skin(rows, cloth)
-  // Its fellow, on the far side of the laptop, and the wall beyond them both.
-  b.skin(rows.map((row) => row.map(([x, y, z]) => [2.6 - x * 1.04, y, z - 0.03])), { ...cloth, flip: false })
-  for (const x of [-15, 15.8]) b.box(12, 11.5, 0.2, { at: [x, -4, WINDOW.z + 0.2], color: PAINT.wall, rough: 0.9 })
-}
-
-// ---------------------------------------------------------------- the desk, for the light to come off
-// The scene lays its figured top and its leather over these. (Greyer than what is seen: light that
-// has come off them lies on the paper and the porcelain, which are to stay white.)
-b.box(TOP.wide - 0.34, 0.3, TOP.deep - 0.34, { at: [TOP.at[0], -0.312, TOP.at[2]], color: "#30271f", rough: 0.6 })
-b.box(BLOTTER.wide - 0.16, BLOTTER.high - 0.006, BLOTTER.deep - 0.16, { at: BLOTTER.at, color: "#1a2540", rough: 0.6 })
-
-// Under its front edge, three drawers: a bead run round each, a drop handle and a keyhole. (Paler than
-// the top: only the light of the room comes to them.)
-{
-  const face = TOP.at[2] + TOP.deep / 2 - 0.36
-  const wood = { color: "#9a7050", is: "wood", size: 3.4, rough: 0.34, grain: "x" }
-  const bead = { ...wood, color: "#6b4326", rough: 0.9 }
-  const brass = { color: PAINT.brass, metal: 1, rough: 0.22, sides: 32 }
-  b.box(TOP.wide - 0.8, 2.1, 0.2, { ...wood, color: "#6f4f38", at: [TOP.at[0], -2.4, face - 0.1], edge: 0.02 })
-  for (const x of [-5.3, 0, 5.3]) {
-    const [wide, high, foot] = [4.9, 1.34, -1.86]
-    b.box(wide, high, 0.06, { ...wood, at: [x, foot, face + 0.02], edge: 0.02 })
-    for (const y of [foot - 0.03, foot + high - 0.03]) b.box(wide + 0.06, 0.06, 0.1, { ...bead, at: [x, y, face + 0.05], edge: 0.028 })
-    for (const side of [-1, 1]) b.box(0.06, high, 0.1, { ...bead, grain: "y", at: [x + (side * wide) / 2, foot, face + 0.05], edge: 0.028 })
-    const y = foot + high * 0.56
-    for (const side of [-1, 1]) b.lathe([[0.17, 0], [0.175, 0.02], [0.15, 0.035], [0.12, 0.04], [0.105, 0.06], [0.06, 0.075], [0.045, 0.11], [0.055, 0.14], [0.04, 0.165], [0.001, 0.17]], { ...brass, at: [x + side * 0.62, y, face + 0.05], turn: [Math.PI / 2, 0, 0] })
-    b.tube([[-0.62, 0.01, 0.17], [-0.69, -0.1, 0.18], [-0.6, -0.3, 0.17], [-0.24, -0.37, 0.16], [0, -0.35, 0.16], [0.24, -0.37, 0.16], [0.6, -0.3, 0.17], [0.69, -0.1, 0.18], [0.62, 0.01, 0.17]].map(([out, up, off]) => [x + out, y + up, face + 0.05 + off]), (u) => 0.03 + 0.026 * Math.exp(-(((u - 0.5) / 0.07) ** 2)), { ...brass, sides: 16, steps: 60 })
-    b.lathe([[0.075, 0], [0.078, 0.014], [0.06, 0.024], [0.001, 0.026]], { ...brass, at: [x, foot + high * 0.82, face + 0.075], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 1.5] })
-    b.cylinder(0.022, 0.022, 0.004, { sides: 16, color: "#050404", rough: 0.9, at: [x, foot + high * 0.835, face + 0.1], turn: [Math.PI / 2, 0, 0] })
-    b.box(0.018, 0.07, 0.004, { color: "#050404", rough: 0.9, at: [x, foot + high * 0.76, face + 0.1] })
-  }
-}
-
-// ---------------------------------------------------------------- the lamp's brass
-{
-  const brass = { color: PAINT.brass, is: "polished", size: 6, rough: 0.2, metal: 1 }
-  const worn = { ...brass, color: PAINT.brassOld, rough: 0.34 }
-  const [x, , z] = LAMP.foot
-  b.group({ at: LAMP.foot }, () => {
-    // A stepped foot, turned in one piece, with a dark felt under it.
-    b.cylinder(0.84, 0.84, 0.02, { sides: 72, color: "#10130f", rough: 0.95 })
-    b.lathe([[0.86, 0.02], [0.9, 0.035], [0.91, 0.06], [0.9, 0.09], [0.86, 0.108], [0.8, 0.114], [0.785, 0.13], [0.785, 0.17], [0.77, 0.185], [0.7, 0.195], [0.64, 0.215], [0.56, 0.25], [0.44, 0.28], [0.34, 0.297], [0.335, 0.33], [0.32, 0.345], [0.24, 0.355], [0.19, 0.38], [0.16, 0.43], [0.14, 0.5], [0.135, 0.52]], { ...brass, sides: 96 })
-    // The column: a baluster with two turned rings.
-    b.lathe([[0.135, 0.52], [0.175, 0.535], [0.185, 0.56], [0.175, 0.585], [0.13, 0.6], [0.105, 0.63], [0.1, 0.7], [0.115, 0.82], [0.135, 0.95], [0.138, 1.06], [0.12, 1.2], [0.095, 1.36], [0.082, 1.52], [0.078, 1.66], [0.1, 1.675], [0.125, 1.69], [0.13, 1.715], [0.125, 1.74], [0.1, 1.755], [0.076, 1.77], [0.07, 1.8], [0.068, 2.4]], { ...brass, sides: 56 })
-  })
-  // Its arm goes up behind the shade and over to the crown, and ends in a cap and a finial.
-  const [sx, sy, sz] = LAMP.shade
-  const crown = [sx, sy + LAMP.high * Math.cos(LAMP.tilt) + 0.03, sz + LAMP.high * Math.sin(LAMP.tilt)]
-  b.tube([[x, 2.35, z], [x, 2.75, z - 0.01], [x + 0.005, 3.2, z - 0.05], [x + 0.02, 3.72, z + 0.0], [mix(x, sx, 0.35), 4.12, z + 0.2], [mix(x, sx, 0.75), 4.3, z + 0.55], [sx, 4.27, crown[2] - 0.08], [sx, crown[1] + 0.1, crown[2]]], 0.066, { ...brass, sides: 28, steps: 90 })
-  b.group({ at: crown, turn: [LAMP.tilt, 0, 0] }, () => {
-    b.lathe([[0.3, -0.045], [0.31, -0.02], [0.29, 0.005], [0.2, 0.03], [0.13, 0.05], [0.1, 0.09], [0.1, 0.13], [0.07, 0.15], [0.001, 0.155]], { ...brass, sides: 56, scale: [1.35, 1, 0.72] })
-  })
-  // The switch's chain: beads on a wire, and a small turned pull.
-  const bead = [sx + 0.98, sy - 0.02, sz + 0.16]
-  for (let at = -7; at < 27; at++) b.ball(0.0215, { ...brass, rough: 0.16, detail: 2, at: [bead[0] + 0.004 * Math.sin(at), bead[1] - at * 0.036, bead[2]] })
-  b.lathe([[0.001, -0.2], [0.028, -0.195], [0.046, -0.165], [0.05, -0.13], [0.036, -0.085], [0.02, -0.055], [0.026, -0.04], [0.022, -0.02], [0.001, -0.012]], { ...worn, color: PAINT.brass, sides: 28, at: [bead[0], bead[1] - 27 * 0.036 + 0.01, bead[2]] })
-}
-
-// ---------------------------------------------------------------- old books
-// One lies on another, spines to the visitor. Each spine is raised on the cords it was sewn on, and
-// the scene lays its gilding there: SPINES says where, and whose (`row`). Of one that stands in a row
-// with others (it has no title) only the spine is ever seen.
-export const SPINES = []
-function book({ at, turn, long, deep, thick, leather, bands, gilt = false, name, row = SPINES.length, steps = 150, across = 16 }) {
-  const board = 0.045
-  const skin = { color: leather, is: "leather", size: 6, rough: 0.42, bump: 0.8, dark: 0.55, light: 1.18 }
-  const cords = Array.from({ length: bands }, (_, index) => (-0.5 + (index + 1) / (bands + 1) + (index === bands - 1 ? 0.012 : 0)) * long)
-  const swell = (x) => cords.reduce((most, cord) => Math.max(most, Math.exp(-(Math.abs((x - cord) / 0.036) ** 3))), 0)
+// ---------------------------------------------------------------- løst inventar
+function chair(at, turn, color = FELT.color) {
   b.group({ at, turn }, () => {
-    // Two boards, wider than the leaves between them.
-    b.box(long, board, deep, { ...skin, at: [0, 0, -deep / 2 - 0.03], edge: 0.016 })
-    b.box(long, board, deep, { ...skin, at: [0, thick - board, -deep / 2 - 0.03], edge: 0.016 })
-    // The leaves, their edges cut and coloured, hollowed at the fore edge.
-    const [half, low, high] = [long / 2 - 0.05, board - 0.002, thick - board + 0.002]
-    const count = name.title ? 26 : 1
-    const rows = Array.from({ length: count + 1 }, (_, row) => {
-      const y = mix(low, high, row / count)
-      const back = -deep + 0.03 - 0.0 + 0.045 * Math.cos(((row / count) * 2 - 1) * (Math.PI / 2))
-      const in2 = (row % 2) * 0.0035
-      return [[half - in2, y, -0.05], [half - in2, y, back], [-half + in2, y, back], [-half + in2, y, -0.05]]
+    b.cushion(0.5, 0.1, 0.48, { at: [0, 0.42, 0], ...FELT, color, puff: 0.25 })
+    b.cushion(0.46, 0.52, 0.09, { at: [0, 0.52, -0.24], turn: [-0.12, 0, 0], ...FELT, color, puff: 0.25 })
+    b.cylinder(0.022, 0.022, 0.36, { at: [0, 0.08, 0], ...STEEL })
+    for (let leg = 0; leg < 5; leg++) b.group({ turn: (leg / 5) * Math.PI * 2 }, () => {
+      b.box(0.03, 0.025, 0.28, { at: [0, 0.06, 0.14], ...BLACK })
+      b.ball(0.03, { at: [0, 0.03, 0.27], ...BLACK })
     })
-    b.skin(rows, { closed: true, fine: 1, ...(gilt ? { color: PAINT.gold, metal: 1, rough: 0.34 } : { color: PAINT.edge, rough: 0.9, paint: (x, y) => (Math.round(((y - low) / (high - low)) * count) % 2 ? "#cdbf9d" : "#ece2c8") }), flat: true })
-    // The spine, round, with a groove each side where the boards hinge.
-    const spine = Array.from({ length: steps + 1 }, (_, step) => {
-      const u = step / steps
-      const x = (u - 0.5) * (long + 0.004)
-      const end = Math.min(1, Math.min(u, 1 - u) * steps / 3)
-      const out = 0.105 + 0.032 * swell(x) - 0.03 * (1 - end) ** 2
-      return Array.from({ length: across + 1 }, (_, turnAt) => {
-        const a = (turnAt / across) * Math.PI
-        const flat = Math.sin(a) ** 0.72
-        return [x, thick / 2 - Math.cos(a) * (thick / 2 + 0.004 + 0.008 * swell(x)), -0.06 + (0.06 + out) * flat]
+  })
+}
+function table(at, turn, [wide, deep], top = OAK) {
+  b.group({ at, turn }, () => {
+    b.box(wide, 0.035, deep, { at: [0, TOP - 0.035, 0], ...top })
+    for (const x of [-1, 1]) {
+      for (const z of [-1, 1]) b.box(0.045, TOP - 0.035, 0.045, { at: [x * (wide / 2 - 0.06), 0, z * (deep / 2 - 0.06)], ...WHITE })
+      b.box(0.03, 0.04, deep - 0.15, { at: [x * (wide / 2 - 0.06), TOP - 0.08, 0], ...WHITE })
+    }
+  })
+}
+// En skjerm på pulten, sett bakfra eller forfra. `lit` er fargen på bildet.
+function monitor(at, turn, lit = "#dfe8ff") {
+  b.group({ at, turn }, () => {
+    b.round(0.11, 0.012, { ...STEEL })
+    b.box(0.04, 0.2, 0.02, { at: [0, 0.01, -0.03], ...STEEL })
+    b.box(0.62, 0.37, 0.025, { at: [0, 0.14, 0], ...BLACK })
+    b.box(0.59, 0.34, 0.004, { at: [0, 0.155, 0.013], color: lit, glow: 0.55, edge: 0 })
+    b.box(0.3, 0.02, 0.1, { at: [0, 0, 0.27], ...WHITE })
+    b.box(0.045, 0.02, 0.07, { at: [0.24, 0, 0.27], ...WHITE })
+  })
+}
+function plant(at, { high = 1.3, seed = 1, pot = "#e8eaee", leaves = 26, size = 0.42 } = {}) {
+  const grown = seeded(seed * 97)
+  b.group({ at }, () => {
+    b.lathe([[0.0001, 0], [0.15, 0], [0.2, 0.36], [0.18, 0.36], [0.17, 0.32], [0.0001, 0.32]], { color: pot, is: "clay", rough: 0.6, sides: 28 })
+    b.cylinder(0.168, 0.168, 0.005, { at: [0, 0.32, 0], color: "#3b2c20", is: "soil", sides: 28 })
+    for (let stem = 0; stem < 3; stem++) {
+      const way = stem * 2.1 + grown()
+      b.tube([[0, 0.3, 0], [Math.cos(way) * 0.05, 0.3 + high * 0.4, Math.sin(way) * 0.05], [Math.cos(way) * 0.12, 0.25 + high * 0.85, Math.sin(way) * 0.12]], 0.014, { color: "#5a4632", rough: 0.8 })
+    }
+    for (let at = 0; at < leaves; at++) {
+      const up = 0.32 + (at / leaves) * 0.68
+      const way = at * 2.4 + grown() * 0.5
+      grow(b, leaf({ length: size * (1.1 - up * 0.45), width: size * 0.36, color: at % 3 ? "#3f7046" : "#5c8f50", curl: 0.5 }), {
+        at: [Math.cos(way) * 0.07, 0.25 + high * up * 0.9, Math.sin(way) * 0.07], turn: [-0.75 + grown() * 0.5, Math.PI / 2 - way, 0],
       })
-    })
-    b.skin(spine, { ...skin, fine: 1 })
-    // Head and tail bands: silk sewn over a cord.
-    if (name.title) for (const side of [-1, 1]) b.tube([[side * (half + 0.012), low, -0.045], [side * (half + 0.016), thick / 2, -0.005], [side * (half + 0.012), high, -0.045]], 0.016, { sides: 8, steps: 20, color: name.silk, rough: 0.55, sheen: 0.3 })
-  })
-  SPINES.push({ at, turn, long, thick, cords, name, row, steps, out: 0.105 })
-}
-const STACK = [-5.05, 0, -1.75]
-book({ at: [STACK[0], 0, STACK[2] + 0.02], turn: 0.13, long: 2.5, deep: 1.75, thick: 0.46, leather: "#1b3f9e", bands: 5, gilt: true, name: { title: "Regnskap", by: "2026", silk: "#c9a24a" } })
-book({ at: [STACK[0] + 0.04, 0.46, STACK[2] - 0.04], turn: 0.2, long: 2.3, deep: 1.62, thick: 0.36, leather: "#252b36", bands: 5, name: { title: "Tilbud", by: "Høst", silk: "#d9d2bd" } })
-book({ at: [STACK[0] - 0.03, 0.82, STACK[2] - 0.02], turn: 0.07, long: 2.12, deep: 1.5, thick: 0.42, leather: "#2b5fb8", bands: 4, gilt: true, name: { title: "Kunder", by: "A til Å", silk: "#5ee6d0" } })
-book({ at: [STACK[0] + 0.1, 1.24, STACK[2] - 0.08], turn: 0.26, long: 1.86, deep: 1.32, thick: 0.27, leather: "#d8c9a4", bands: 4, name: { title: "HMS", by: "Rutiner", silk: "#1f4fd8" } })
-
-// Along the wall at each end of the desk stands a case of them, shelf over shelf, in sets as they were
-// bought. (The one at the left is narrow: only a very wide window shows it.)
-for (const [side, to] of [[1, 1.1], [-1, -1.6]]) {
-  const [front, from] = [11.2, -5.25]
-  const paint = { color: PAINT.frame, rough: 0.5, is: "painted", size: 10, edge: 0.05 }
-  const shelf = 2.9
-  const LEATHERS = ["#2a4a8f", "#2f5880", "#4a5264", "#d3c49d", "#3b6fc4", "#2b303b"]
-  b.box(0.2, 14, to - from + 3, { at: [side * (front + 1.9), -7, (from + to) / 2], color: PAINT.wall, rough: 0.9 })
-  for (const z of [from, (from + to) / 2, to]) b.box(1.8, 12, 0.24, { ...paint, at: [side * (front + 0.88), -5.4, z] })
-  for (const level of [-1, 0, 1]) {
-    const y = 0.6 + level * shelf
-    b.box(1.76, 0.2, to - from, { ...paint, at: [side * (front + 0.9), y - 0.2, (from + to) / 2] })
-    for (const [start, end] of [[from + 0.14, (from + to) / 2 - 0.14], [(from + to) / 2 + 0.14, to - 0.14]]) {
-      let z = start
-      while (z < end - 0.3) {
-        // A set: the same skin, the same height and the same gilding, volume after volume.
-        const [row, leather] = [Math.floor(random() * 4), LEATHERS[Math.floor(random() * LEATHERS.length)]]
-        const [long, thick, many] = [1.95 + random() * 0.55, 0.26 + random() * 0.24, 1 + Math.floor(random() * 4)]
-        for (let volume = 0; volume < many && z + thick < end; volume++) {
-          book({ at: [side * (front + 0.2 + random() * 0.03), y + long / 2, side > 0 ? z : z + thick], turn: [0, side * (-Math.PI / 2), -Math.PI / 2], long, deep: 1.35, thick, leather, bands: row < 2 ? 5 : 4, name: {}, row, steps: 76, across: 8 })
-          z += thick + 0.012 + random() * 0.012
-        }
-      }
     }
-  }
-}
-
-// ---------------------------------------------------------------- the cup
-{
-  const glaze = { color: PAINT.porcelain, rough: 0.1, sides: 88 }
-  const [x, , z] = CUP.at
-  // Saucer, with a well for the foot and a rolled lip.
-  b.lathe([[0.001, 0.028], [0.24, 0.028], [0.26, 0.01], [0.3, 0.01], [0.33, 0.034], [0.5, 0.062], [0.66, 0.104], [0.765, 0.15], [0.785, 0.162], [0.788, 0.172], [0.776, 0.18], [0.75, 0.172], [0.64, 0.128], [0.49, 0.086], [0.34, 0.062], [0.31, 0.06], [0.29, 0.052], [0.001, 0.05]], { ...glaze, rough: 0.24, at: [x, 0, z] })
-  const { radius: r, high: h } = CUP
-  const thrown = (points) => new THREE.CatmullRomCurve3(points.map(([out, up]) => new THREE.Vector3(out, up, 0))).getPoints(26).map((point) => [point.x, point.y])
-  b.lathe([
-    [0.001, 0.02], [0.2, 0.02], [0.215, 0], [0.24, 0], [0.245, 0.03],
-    ...thrown([[0.252, 0.05], [r * 0.72, 0.125], [r * 0.88, 0.25], [r * 0.95, 0.4], [r * 0.985, 0.53], [r + 0.004, h - 0.012]]),
-    [r + 0.003, h - 0.003], [r - 0.008, h + 0.001], [r - 0.02, h - 0.004], [r - 0.028, h - 0.02],
-    ...thrown([[r * 0.985 - 0.03, 0.53], [r * 0.95 - 0.032, 0.4], [r * 0.88 - 0.034, 0.26], [r * 0.7 - 0.03, 0.15], [0.18, 0.085], [0.001, 0.07]]),
-  ], { ...glaze, at: [x, 0.05, z] })
-  // A gilt line round the lip of each.
-  const gilt = { sides: 88, at: [x, 0, z], color: PAINT.gold, metal: 1, rough: 0.22 }
-  b.lathe([[r + 0.003, h + 0.01], [r + 0.0045, h + 0.012], [r + 0.0052, h + 0.028], [r + 0.003, h + 0.03]], gilt)
-  b.lathe([[0.769, 0.18], [0.755, 0.174], [0.741, 0.168]], gilt)
-  // The handle, an ear of clay pressed on at both ends.
-  const turn = 0.55
-  const ear = [[0.428, 0.5], [0.5, 0.548], [0.625, 0.53], [0.69, 0.42], [0.66, 0.3], [0.56, 0.2], [0.45, 0.165], [0.385, 0.172]]
-  b.group({ at: [x, 0.05, z], turn }, () => {
-    b.tube(ear.map(([out, up]) => [out, up, 0]), (u) => 0.034 + 0.014 * Math.abs(u * 2 - 1) ** 3, { ...glaze, sides: 18, steps: 48, scale: [1, 1, 1.25] })
-  })
-  // A silver spoon in the saucer.
-  const silver = { color: "#d5d6d4", metal: 1, rough: 0.16 }
-  b.group({ at: [x + 0.16, 0.174, z + 0.55], turn: [0, -0.12, 0.057] }, () => {
-    const spoon = Array.from({ length: 34 }, (_, step) => {
-      const u = step / 33
-      const bowl = u < 0.32
-      const v = bowl ? u / 0.32 : (u - 0.32) / 0.68
-      const wide = bowl ? 0.115 * Math.sin(Math.PI * Math.min(1, v * 0.96 + 0.02)) ** 0.62 : (0.022 + 0.034 * v ** 3 + 0.02 * Math.exp(-v * 9)) * Math.sqrt(Math.min(1, 1.0001 - Math.max(0, v - 0.9) / 0.1))
-      const x0 = -0.62 + u * 1.17
-      const deep = bowl ? 0.055 * Math.sin(Math.PI * v) : 0
-      const y0 = bowl ? 0 : 0.055 * Math.sin(v * Math.PI * 0.9)
-      return Array.from({ length: 11 }, (_, side) => {
-        const s = side / 5 - 1
-        return [x0, y0 - deep * (1 - s * s) + (bowl ? 0 : 0.006 * (1 - s * s)), s * wide]
-      })
-    })
-    b.skin(spoon, { ...silver, fine: [1, 1], thick: 0.012, flip: true })
   })
 }
-
-// ---------------------------------------------------------------- the inkwell's brass and its ink
-{
-  const [x, , z] = WELL.at
-  const brass = { color: PAINT.brass, metal: 1, rough: 0.2, sides: 56 }
-  const top = WELL.high
-  // The ink stands in a round well cut into the block.
-  b.lathe([[0.001, 0.09], [0.19, 0.09], [0.215, 0.11], [0.22, 0.13], [0.22, WELL.ink], [0.205, WELL.ink - 0.006], [0.001, WELL.ink - 0.009]], { at: [x, 0, z], sides: 56, color: "#0a1230", rough: 0.07 })
-  b.lathe([[0.235, top - 0.01], [0.262, top - 0.008], [0.27, top + 0.006], [0.262, top + 0.02], [0.24, top + 0.026], [0.238, top + 0.075], [0.226, top + 0.082], [0.214, top + 0.075], [0.214, top - 0.02]], { ...brass, at: [x, 0, z] })
-  // The lid stands open on its hinge, behind.
-  b.group({ at: [x, top + 0.082, z - 0.245], turn: [-1.92, 0, 0] }, () => {
-    b.lathe([[0.001, 0.135], [0.03, 0.13], [0.036, 0.112], [0.024, 0.098], [0.05, 0.09], [0.12, 0.078], [0.19, 0.05], [0.226, 0.018], [0.246, 0.012], [0.248, 0], [0.236, -0.004], [0.214, 0.002], [0.18, 0.03], [0.001, 0.062]].reverse(), { ...brass, at: [0, 0, 0.245] })
-  })
-  b.cylinder(0.024, 0.024, 0.17, { ...brass, sides: 20, at: [x + 0.085, top + 0.075, z - 0.25], turn: [0, 0, Math.PI / 2] })
-}
-
-// ---------------------------------------------------------------- the notebook
-{
-  const { board, wide, high, at, turn } = BOOK
-  const cloth = { color: PAINT.linen, is: "linen", size: 7, rough: 0.9, bump: 1.1 }
+// En hylle med permer eller bøker, `wide` bred, mot en vegg bak seg (egen -z).
+function shelf(at, turn, { wide = 1, high = 2, rows = 5, tones = ["#1f4fd8", "#e9edf4", "#7aa2ff", "#0e1117", "#cbd5e6"], full = 0.85, thing = "perm" } = {}) {
   b.group({ at, turn }, () => {
-    for (const side of [-1, 1]) b.box(wide + 0.07, board, high + 0.12, { ...cloth, at: [side * ((wide + 0.07) / 2 + 0.05), 0, 0], edge: 0.013 })
-    b.box(0.14, board * 0.7, high + 0.12, { ...cloth, at: [0, 0, 0], edge: 0.01 })
-  })
-  // The leaves: every one comes down into the fold, and their edges are seen one over another.
-  const level = 26
-  const down = high / 2
-  for (const side of [-1, 1]) {
-    const reachOf = Array.from({ length: level + 1 }, () => [wide - 0.004 - random() * 0.009 - (side < 0 ? 0.004 : 0), loose(0.005)])
-    const point = (u, v, row) => onPage(side * u, v, leafAt(side, u, v, row / level * 0.985) - leafAt(side, u, v) - 0.001)
-    const shades = Array.from({ length: level + 1 }, () => mixed("#f1ead8", "#cfc3a4", random() * 0.8))
-    const wall = (list, flip) => {
-      // What is seen between them is more paper, and not the board they lie on.
-      b.skin(Array.from({ length: 9 }, (_, step) => list.map(([u, v]) => point(Math.min(u, wide - 0.024), v - Math.sign(v) * (Math.abs(v) > down - 0.01 ? 0.013 : 0), (step / 8) * (level - 0.5)))), { fine: 1, color: "#b3a685", rough: 0.95, flip })
-      // One narrow band a leaf: its cut edge, and the shadowed gap over it.
-      for (let row = 0; row < level; row++) {
-        const rows = [row, row + 0.62].map((r) => list.map(([u, v]) => point(Math.min(u, reachOf[row][0]), v + Math.sign(v) * (Math.abs(v) > down - 0.01 ? reachOf[row][1] : 0), r)))
-        const gap = [row + 0.62, row + 1].map((r) => list.map(([u, v]) => point(Math.min(u, reachOf[row][0] - 0.007), v - Math.sign(v) * (Math.abs(v) > down - 0.01 ? 0.007 : 0), r)))
-        b.skin(rows, { fine: 1, thick: 0.008, color: shades[row], rough: 0.92, flip, flat: true })
-        if (row < level - 1) b.skin(gap, { fine: 1, color: "#8b7f66", rough: 0.95, flip, flat: true })
+    for (const x of [-1, 1]) b.box(0.025, high, 0.32, { at: [x * (wide / 2 - 0.0125), 0, 0], ...OAK })
+    for (let row = 0; row <= rows; row++) b.box(wide - 0.05, 0.025, 0.31, { at: [0, (row / rows) * (high - 0.03), 0], ...OAK })
+    b.box(wide - 0.05, high, 0.01, { at: [0, 0, -0.155], ...OAK })
+    const tall = high / rows
+    for (let row = 0; row < rows; row++) {
+      let x = -wide / 2 + 0.05
+      const end = wide / 2 - 0.08
+      while (x < end) {
+        const deep = thing === "perm" ? 0.065 : 0.025 + random() * 0.03
+        if (random() < full) b.box(deep - 0.004, tall * (thing === "perm" ? 0.78 : 0.55 + random() * 0.25), 0.25, { at: [x + deep / 2, (row / rows) * (high - 0.03) + 0.025, 0.01], color: tones[Math.floor(random() * tones.length)], rough: 0.7, edge: 0.003 })
+        x += deep
       }
     }
-    const along = Array.from({ length: 25 }, (_, step) => [0.004 + (wide - 0.004) * (step / 24) ** 1.4, down])
-    wall(along, side > 0)
-    wall(along.map(([u, v]) => [u, -v]), side < 0)
-    wall(Array.from({ length: 13 }, (_, step) => [wide, -down + (high * step) / 12]), side > 0)
-    // And the leaf under the one on top, seen where that curls.
-    b.skin(Array.from({ length: 25 }, (_, step) => along.map(([u]) => point(Math.min(u, wide - 0.008), (step / 12 - 1) * (down - 0.004), level - 0.4))), { fine: 1, color: "#e9e0ca", rough: 0.94, flip: side < 0 })
-  }
-  // A silk ribbon to keep the place: down beside the fold, over the foot of the leaves and out on
-  // the leather, its end cut to a swallow's tail.
-  const silk = Array.from({ length: 64 }, (_, step) => {
-    const s = step / 63
-    return Array.from({ length: 9 }, (_, across) => {
-      const a = across / 8
-      const u = -0.014 - 0.08 * a
-      if (s < 0.6) return onPage(u, -1 + (s / 0.6) * (down + 1.01), 0.005 + 0.004 * Math.sin(a * Math.PI))
-      const t = (s - 0.6) / 0.4
-      const lip = onPage(u, down + 0.01, 0.006)
-      const [x, , z] = onPage(u - 0.16 * t * t + 0.03 * Math.sin(t * 5), down + 0.01 + 0.56 * t + (t > 0.94 ? -0.05 * (1 - Math.abs(a * 2 - 1)) * ((t - 0.94) / 0.06) : 0))
-      const falls = 1 - Math.min(1, t / 0.2)
-      return [x, 0.048 + (lip[1] - 0.048) * falls ** 1.7 + 0.03 * Math.exp(-(((t - 0.52) / 0.12) ** 2)) + 0.004 * Math.sin(a * 3 + t * 8), z]
-    })
   })
-  b.skin(silk, { fine: 1, thick: 0.004, color: "#3fcdb6", rough: 0.5, sheen: 0.9 })
-  // The thread it is sewn with, down in the fold.
-  for (const [from, to] of [[-0.86, -0.5], [-0.3, -0.04], [0.04, 0.3], [0.5, 0.86]]) b.tube([[0, 0, from], [0, 0.007, mix(from, to, 0.2)], [0, 0.007, mix(from, to, 0.8)], [0, 0, to]].map(([x, y, v]) => { const p = onPage(x + 0.0001, v); return [p[0], p[1] + y + 0.002, p[2]] }), 0.0075, { sides: 8, steps: 16, color: PAINT.thread, rough: 0.7 })
+}
+const paper = (at, turn, color = "#ffffff") => b.box(0.21, 0.003, 0.297, { at, turn, color, is: "paper", edge: 0 })
+const mug = (at, color = WHITE.color) => b.lathe([[0.0001, 0], [0.036, 0], [0.04, 0.09], [0.036, 0.09], [0.033, 0.01], [0.0001, 0.01]], { at, color, rough: 0.3, sides: 24 })
+
+// ---------------------------------------------------------------- skallet
+b.box(30, 0.6, 21, { at: [1, -0.6, 4], ...FLOOR, edge: 0 })
+// Taket og sideveggene er doble, så sola ikke finner sprekken i hjørnene.
+for (const [y, high] of [[HIGH, 0.12], [HIGH + 0.3, 0.4]]) b.box(17, high, 14.9, { at: [0.65, y, 6.9], color: "#f3f4f6", is: "plaster", rough: 0.95, edge: 0 })
+b.box(0.2, HIGH, 11.4, { at: [LEFT.from[0] - 0.5, 0, 8.6], ...WALL, edge: 0 })
+const door = (x, wide = DOOR.wide, head = DOOR.high) => ({ at: x - wide / 2, width: wide, head })
+
+// Bakveggen: egen x fra venstre hjørne.
+const back = LEFT.to[0]
+// En vegg i ett stykke med dørene skåret ut, så ingen skjøt går opp fra hjørnene på en dør.
+function wall(from, long, openings) {
+  const points = [[from, 0]]
+  for (const { at, width, head } of openings) points.push([at, 0], [at, head], [at + width, head], [at + width, 0])
+  points.push([long, 0], [long, HIGH + 0.1], [from, HIGH + 0.1])
+  b.add(new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.2, bevelEnabled: false }).translate(0, 0, -0.2), WALL)
+}
+wall(back - 0.1, RIGHT.from[0] + 0.1, [door(ROOMS.regnskap.at[0]), door(ROOMS.moterom.at[0], 2.9, 2.62)])
+for (const [side, ids] of [[LEFT, ["kunder"]], [RIGHT, ["salg", "oppsett"]]]) {
+  const long = Math.hypot(side.to[0] - side.from[0], side.to[1] - side.from[1])
+  b.group({ at: [side.from[0], 0, side.from[1]], turn: side.turn }, () => {
+    wall(-0.05, long + 0.05, ids.map((id) => door(Math.hypot(ROOMS[id].at[0] - side.from[0], ROOMS[id].at[1] - side.from[1]))))
+  })
+}
+// Sideveggene, og vindusveggen bak den besøkende.
+b.wall([LEFT.from[0] - 0.1, 14.2], [LEFT.from[0] - 0.1, LEFT.from[1] - 0.1], HIGH + 0.1, { thick: 0.2, ...WALL })
+b.wall([RIGHT.to[0] + 0.1, RIGHT.to[1] - 0.1], [RIGHT.to[0] + 0.1, 14.2], HIGH + 0.1, { thick: 0.2, ...WALL })
+const [west, east] = [LEFT.from[0] - 0.2, RIGHT.to[0] + 0.2]
+const PANES = 7
+const pane = (east - west - 0.4) / PANES
+b.wall([west, 14.1], [east, 14.1], HIGH, { thick: 0.2, openings: Array.from({ length: PANES }, (_, at) => ({ at: 0.2 + at * pane + 0.08, width: pane - 0.16, sill: 0.35, head: HIGH - 0.35 })), ...BLACK, edge: 0 })
+for (let at = 0; at < PANES; at++) b.box(pane, 0.06, 0.06, { at: [west + 0.2 + (at + 0.5) * pane, 2.7, 14.1], ...BLACK })
+
+// Gulvlister, og karm rundt hver dør.
+const skirt = (from, to) => b.box(to - from, 0.09, 0.014, { at: [(from + to) / 2, 0, 0.007], ...WHITE, edge: 0 })
+function frame(wide = DOOR.wide, high = DOOR.high, stuff = OAK) {
+  for (const x of [-1, 1]) b.box(0.07, high + 0.07, 0.25, { at: [x * (wide / 2 + 0.034), 0, -0.1], ...stuff, edge: 0 })
+  b.box(wide + 0.138, 0.07, 0.252, { at: [0, high, -0.1], ...stuff, edge: 0 })
+}
+for (const id of ["kunder", "regnskap", "salg", "oppsett"]) b.group({ at: [ROOMS[id].at[0], 0, ROOMS[id].at[1]], turn: ROOMS[id].turn }, () => frame())
+skirt(back, ROOMS.regnskap.at[0] - 0.67)
+skirt(ROOMS.moterom.at[0] + 1.52, RIGHT.from[0])
+{
+  const spots = [[LEFT, [[0, 1.4], [2.73, 4.13]]], [RIGHT, [[0, 0.61], [1.95, 3.03], [4.37, 5.03]]]]
+  for (const [side, runs] of spots) b.group({ at: [side.from[0], 0, side.from[1]], turn: side.turn }, () => runs.forEach(([from, to]) => skirt(from, to)))
 }
 
-// ---------------------------------------------------------------- the laptop's lower half
-// Cut from one piece: a shallow well for the keys, a hollow to lift the lid by.
+// ---------------------------------------------------------------- hovedpulten midt på
 {
-  const { at, turn, wide, deep, high, foot } = LAPTOP
-  const alloy = { color: PAINT.alloy, metal: 1, rough: 0.4, is: "cast", size: 0.7, bump: 0.12 }
+  const [x0, x1] = [-2.3, 1.55]
+  // Spilevegg av valnøtt bak skjermen.
+  b.box(x1 - x0, 3.75, 0.03, { at: [(x0 + x1) / 2, 0, 0.015], color: "#20242c", rough: 0.9 })
+  // (Ikke bak skjermen, der ingen ser dem.)
+  const [low, over] = [SCREEN.at[1] - SCREEN.size[1] / 2 + 0.02, SCREEN.at[1] + SCREEN.size[1] / 2 - 0.02]
+  for (let x = x0 + 0.03; x < x1; x += 0.075) {
+    const behind = Math.abs(x - SCREEN.at[0]) < SCREEN.size[0] / 2 - 0.03
+    for (const [from, to] of behind ? [[0, low], [over, 3.75]] : [[0, 3.75]]) b.box(0.042, to - from, 0.04, { at: [x, from, 0.05], ...WALNUT, edge: 0 })
+  }
+  const [sx, sy, sz] = SCREEN.at
+  b.box(SCREEN.size[0] + 0.07, SCREEN.size[1] + 0.07, 0.06, { at: [sx, sy - SCREEN.size[1] / 2 - 0.035, sz - 0.062], ...BLACK, edge: 0.012 })
+  // Lyset fra skjermen, for det som står rundt: selve bildet henger rett foran.
+  b.box(SCREEN.size[0] - 0.1, SCREEN.size[1] - 0.1, 0.004, { at: [sx, sy - SCREEN.size[1] / 2 + 0.05, sz - 0.004], color: "#cfdcff", glow: 0.7, edge: 0 })
+
+  const [dx, dz] = DESK.at
+  b.group({ at: [dx, 0, dz] }, () => {
+    const w = DESK.wide
+    b.box(w, 0.95, 0.05, { at: [0, 0.06, 0.36], color: BLUE, is: "painted", rough: 0.42 })
+    for (let x = -w / 2 + 0.05; x < w / 2; x += 0.1) b.box(0.05, 0.9, 0.02, { at: [x, 0.08, 0.394], color: "#2a5be6", is: "painted", rough: 0.42, edge: 0 })
+    b.box(w - 0.1, 0.06, 0.6, { at: [0, 0, 0.05], ...BLACK })
+    b.box(w + 0.12, 0.05, 0.42, { at: [0, 1.01, 0.28], ...WALNUT, edge: 0.01 })
+    b.box(w, 0.04, 0.75, { at: [0, TOP - 0.04, -0.03], ...OAK })
+    for (const x of [-1, 1]) b.box(0.05, 1.0, 0.8, { at: [x * (w / 2 - 0.025), 0.01, 0], color: BLUE, is: "painted", rough: 0.42 })
+    monitor([-0.95, TOP, -0.02], Math.PI)
+    monitor([0.95, TOP, -0.02], Math.PI)
+    mug([0.45, TOP, 0], "#7aa2ff")
+    mug([1.32, 1.06, 0.3])
+    paper([-0.2, 1.06, 0.27], 0.2)
+    paper([-0.16, 1.063, 0.28], -0.05)
+    b.lathe([[0.0001, 0], [0.05, 0], [0.062, 0.05], [0.045, 0.17], [0.04, 0.17], [0.0001, 0.02]], { at: [-1.35, 1.06, 0.28], color: "#e9edf4", is: "clay", sides: 28 })
+    for (let at = 0; at < 9; at++) grow(b, leaf({ length: 0.2, width: 0.055, color: at % 2 ? "#4d8250" : "#6fa35c", curl: 0.3 }), { at: [-1.35, 1.2, 0.28], turn: [-1.05 + (at % 3) * 0.2, at * 0.7, 0] })
+  })
+  chair([dx - 0.95, 0, dz - 0.85], 0.1, "#39465c")
+  chair([dx + 0.95, 0, dz - 0.85], -0.15, "#39465c")
+}
+
+// ---------------------------------------------------------------- hallen foran
+b.box(4.6, 0.014, 2.7, { at: [-0.35, 0, 4.9], color: "#a9bbe0", is: "carpet", edge: 0.005 })
+b.box(4.2, 0.016, 2.3, { at: [-0.35, 0, 4.9], color: "#c6d2ea", is: "carpet", edge: 0.005 })
+function sofa(at, turn, wide = 1.9, color = "#46597c") {
+  const stuff = { color, is: "twill" }
   b.group({ at, turn }, () => {
-    const corner = 0.13
-    const outline = (inset) => {
-      const [w, d, r] = [wide / 2 - inset, deep / 2 - inset, corner - inset]
-      return [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sz], quarter) => Array.from({ length: 9 }, (_, step) => {
-        const a = quarter * (Math.PI / 2) + (step / 8) * (Math.PI / 2)
-        return [sx * (w - r) + Math.cos(a) * r, sz * (d - r) + Math.sin(a) * r]
-      }))
+    b.box(wide, 0.2, 0.8, { at: [0, 0.16, 0], ...stuff, edge: 0.04 })
+    b.cushion(wide - 0.3, 0.5, 0.24, { at: [0, 0.38, -0.29], ...stuff, puff: 0.2 })
+    for (const x of [-1, 1]) {
+      b.cushion(0.2, 0.44, 0.82, { at: [x * (wide / 2 - 0.08), 0.18, 0], ...stuff, puff: 0.2 })
+      b.cushion((wide - 0.32) / 2, 0.17, 0.62, { at: [(x * (wide - 0.32)) / 4, 0.34, 0.08], ...stuff, puff: 0.25 })
+      for (const z of [-0.3, 0.3]) b.cylinder(0.016, 0.012, 0.16, { at: [x * (wide / 2 - 0.12), 0, z], ...OAK })
     }
-    const bay = [[-1.32, -0.86], [1.32, -0.86], [1.32, 0.2], [-1.32, 0.2]]
-    const thumb = Array.from({ length: 13 }, (_, step) => [-0.26 + 0.52 * (step / 12), deep / 2 - 0.05 * Math.sin((step / 12) * Math.PI)])
-    const body = outline(0)
-    const nearest = body.filter(([x, z]) => !(z > deep / 2 - 0.001 && Math.abs(x) < 0.26))
-    // (The hollow is cut out of the front edge between two of the outline's points.)
-    const cutAt = nearest.findIndex(([x, z]) => z > deep / 2 - 0.02 && x < 0)
-    nearest.splice(cutAt, 0, ...thumb.reverse())
-    b.extrude(nearest, high - foot, { ...alloy, at: [0, foot, 0], holes: [bay.slice().reverse()], edge: 0.014 })
-    b.box(2.66, 0.05, 1.08, { at: [0, foot + 0.02, -0.33], color: "#17191c", rough: 0.6 })
-    // Keys: five rows and a low one over them, set apart by hair lines.
-    const rows = [[14, 0.105, []], [14, 0.165, [[13, 1.45]]], [14, 0.165, [[0, 1.45]]], [13, 0.165, [[0, 1.72], [12, 1.72]]], [12, 0.165, [[0, 2.2], [11, 2.2]]], [9, 0.165, [[4, 5.2], [3, 1.25], [5, 1.25]]]]
-    let z = -0.845
-    for (const [count, tall, broad] of rows) {
-      const wides = Array.from({ length: count }, (_, index) => broad.find(([which]) => which === index)?.[1] ?? 1)
-      const unit = (2.62 - 0.026 * (count - 1)) / wides.reduce((sum, each) => sum + each, 0)
-      let x = -1.31
-      for (const each of wides) {
-        const w = unit * each
-        b.box(w, 0.042, tall, { at: [x + w / 2, high - 0.046, z + tall / 2], color: PAINT.key, rough: 0.5, edge: 0.0085 })
-        x += w + 0.026
-      }
-      z += tall + 0.024
-    }
-    // The pad under the hand: glass, let in flush, with a dark line round it.
-    b.box(1.16, 0.002, 0.7, { at: [0, high - 0.001, 0.65], color: "#4c5054", metal: 1, rough: 0.5 })
-    b.box(1.146, 0.002, 0.686, { at: [0, high, 0.65], color: "#a3a8ad", metal: 1, rough: 0.34 })
-    b.cylinder(0.034, 0.034, wide - 0.5, { sides: 18, at: [(wide - 0.5) / 2, high - 0.012, -deep / 2 + 0.03], turn: [0, 0, Math.PI / 2], color: "#54585c", metal: 1, rough: 0.45 })
-    for (const [fx, fz] of [[-1.3, 0.85], [1.3, 0.85], [-1.3, -0.85], [1.3, -0.85]]) b.cylinder(0.08, 0.07, foot + 0.004, { sides: 24, at: [fx, 0, fz], color: "#0d0e10", rough: 0.9 })
-    // Two ports in its side.
-    for (const pz of [-0.72, -0.5]) b.box(0.012, 0.028, 0.092, { at: [-wide / 2 + 0.001, 0.045, pz], color: "#030304", rough: 0.8, edge: 0.005 })
+    b.cushion(0.42, 0.38, 0.13, { at: [-wide / 2 + 0.42, 0.5, -0.06], turn: [-0.3, 0.25, 0.05], color: "#7aa2ff", is: "linen", puff: 0.5 })
   })
 }
+sofa([-5.65, 0, 6.9], Math.PI / 2)
+b.round(0.42, 0.03, { at: [-4.1, 0.36, 6.9], ...OAK })
+b.cylinder(0.03, 0.03, 0.36, { at: [-4.1, 0, 6.9], ...BLACK })
+b.round(0.22, 0.015, { at: [-4.1, 0, 6.9], ...BLACK })
+paper([-4.15, 0.39, 6.8], 0.5, "#dfe8ff")
+mug([-3.92, 0.39, 7.05])
+sofa([6.95, 0, 7.4], -Math.PI / 2, 1.9, "#8b97ab")
+plant([-6.3, 0, 4.4], { high: 1.75, seed: 2, leaves: 34, size: 0.5 })
+plant([-4.05, 0, 0.42], { high: 1.05, seed: 5, leaves: 20, size: 0.34 })
+plant([1.6 + 0.06, 0, 1.0], { high: 1.2, seed: 7, pot: BLUE, leaves: 24, size: 0.36 })
+plant([7.55, 0, 4.9], { high: 1.8, seed: 9, leaves: 34, size: 0.5 })
+plant([5.0, 0, 0.75], { high: 0.9, seed: 12, leaves: 18, size: 0.3 })
+// Lyspaneler i taket.
+for (const x of [-4.6, -0.35, 3.9]) for (const z of [6.4, 10]) {
+  b.box(2.4, 0.05, 0.34, { at: [x, HIGH - 0.05, z], ...WHITE })
+  b.box(2.3, 0.004, 0.26, { at: [x, HIGH - 0.056, z], color: "#ffffff", glow: 4.5, edge: 0 })
+}
+
+// ---------------------------------------------------------------- avdelingene
+// Et rom bak døra si: egen +z ut i hallen, gulvet fra -0.2 og innover.
+function room(id, { rug, wall = WALL, inside }) {
+  const { at, turn, wide, deep } = ROOMS[id]
+  b.group({ at: [at[0], 0, at[1]], turn }, () => {
+    b.wall([-wide / 2 - 0.05, -0.2], [-wide / 2 - 0.05, -deep - 0.1], ROOM_HIGH, { thick: 0.1, ...WALL })
+    b.wall([wide / 2 + 0.05, -deep - 0.1], [wide / 2 + 0.05, -0.2], ROOM_HIGH, { thick: 0.1, ...WALL })
+    b.wall([-wide / 2 - 0.1, -deep - 0.05], [wide / 2 + 0.1, -deep - 0.05], ROOM_HIGH, { thick: 0.1, ...wall })
+    b.box(wide + 0.2, 0.1, deep, { at: [0, ROOM_HIGH, -deep / 2 - 0.15], color: "#f3f4f6", is: "plaster", edge: 0 })
+    if (rug) b.box(wide - 0.02, 0.01, deep - 0.22, { at: [0, 0, -deep / 2 - 0.1], color: rug, is: "carpet", edge: 0 })
+    for (const z of [-deep * 0.36, -deep * 0.74]) {
+      b.box(wide * 0.62, 0.04, 0.3, { at: [0, ROOM_HIGH - 0.04, z], ...WHITE })
+      b.box(wide * 0.58, 0.004, 0.24, { at: [0, ROOM_HIGH - 0.046, z], color: "#fffaf0", glow: 6.5, edge: 0 })
+    }
+    inside(wide, deep)
+  })
+}
+const ACCENT = (color) => ({ ...WALL, color })
+// Rammen rundt skjermen eller tavla på endeveggen. Bildet er i Kontor.js.
+function board(wide, deep, w, h, x, y, stuff = BLACK) {
+  b.box(w + 0.06, h + 0.06, 0.05, { at: [x, y - h / 2 - 0.03, -deep + 0.026], ...stuff })
+  b.box(w - 0.05, h - 0.05, 0.004, { at: [x, y - h / 2 + 0.025, -deep + 0.052], color: "#dfe8ff", glow: stuff === BLACK ? 0.5 : 0.12, edge: 0 })
+}
+export const BOARDS = {
+  kunder: { size: [1.92, 1.08], at: [TAVLE.kunder, 1.72] },
+  regnskap: { size: [1.6, 0.9], at: [TAVLE.regnskap, 1.8] },
+  moterom: { size: [2.24, 1.26], at: [TAVLE.moterom, 1.72] },
+  salg: { size: [1.76, 0.99], at: [TAVLE.salg, 1.72] },
+  oppsett: { size: [1.6, 0.9], at: [TAVLE.oppsett, 1.78] },
+}
+const hang = (id, wide, deep, stuff) => board(wide, deep, ...BOARDS[id].size, ...BOARDS[id].at, stuff)
+
+room("kunder", {
+  rug: "#8fa3cc", wall: ACCENT("#d3def8"),
+  inside(wide, deep) {
+    hang("kunder", wide, deep)
+    table([-0.35, 0, -deep + 0.95], 0, [2.1, 0.75])
+    monitor([-0.85, TOP, -deep + 0.75], 0.18)
+    monitor([0.1, TOP, -deep + 0.75], -0.12, "#eef3ff")
+    chair([-0.85, 0, -deep + 1.75], Math.PI + 0.35)
+    chair([0.2, 0, -deep + 1.7], Math.PI - 0.3)
+    // Hodetelefonene på pulten.
+    b.group({ at: [-0.36, TOP, -deep + 1.12], turn: 0.4 }, () => {
+      b.tube(Array.from({ length: 9 }, (_, at) => [Math.cos((at / 8) * Math.PI) * 0.09, 0.05 + Math.sin((at / 8) * Math.PI) * 0.13, 0]), 0.009, { ...BLACK })
+      for (const x of [-1, 1]) b.cushion(0.045, 0.09, 0.08, { at: [x * 0.09, 0, 0], color: BLUE, is: "leather" })
+      b.tube([[-0.09, 0.03, 0.03], [-0.09, 0.02, 0.1], [-0.04, 0.02, 0.14]], 0.005, { ...BLACK })
+    })
+    mug([0.55, TOP, -deep + 1.1], BLUE)
+    plant([-1.35, 0, -deep + 0.32], { high: 1.0, seed: 21, leaves: 18, size: 0.3 })
+    shelf([wide / 2 - 0.17, 0, -deep + 1.5], -Math.PI / 2, { wide: 1.2, high: 1.25, rows: 3, thing: "bok" })
+    plant([wide / 2 - 0.18, 1.25, -deep + 1.3], { high: 0.4, seed: 23, leaves: 12, size: 0.2, pot: BLUE })
+  },
+})
+
+room("regnskap", {
+  rug: "#a7aebb", wall: ACCENT("#dfe3ea"),
+  inside(wide, deep) {
+    hang("regnskap", wide, deep)
+    table([-0.45, 0, -deep + 0.95], 0, [1.75, 0.75])
+    chair([-0.35, 0, -deep + 1.75], Math.PI - 0.25)
+    // Skoesken med kvitteringer, og den ryddige bunken ved siden av.
+    b.group({ at: [-0.95, TOP, -deep + 1.0], turn: 0.25 }, () => {
+      const box = { color: "#c98f5a", is: "card" }
+      b.box(0.36, 0.008, 0.24, { ...box })
+      for (const z of [-1, 1]) b.box(0.36, 0.13, 0.008, { at: [0, 0, z * 0.12], ...box })
+      for (const x of [-1, 1]) b.box(0.008, 0.13, 0.24, { at: [x * 0.18, 0, 0], ...box })
+      for (let at = 0; at < 15; at++) b.box(0.07, 0.002, 0.16, { at: [-0.13 + random() * 0.26, 0.05 + at * 0.007, -0.05 + random() * 0.1], turn: [random() - 0.5, random() * 3, random() * 0.6 - 0.3], color: at % 4 ? "#ffffff" : "#dfe8ff", is: "paper", edge: 0 })
+    })
+    for (let at = 0; at < 7; at++) paper([-0.42, TOP + at * 0.003, -deep + 1.05], 0.03 * (at % 3))
+    b.group({ at: [0.0, TOP, -deep + 1.05], turn: -0.2 }, () => {
+      b.box(0.12, 0.025, 0.18, { ...BLACK })
+      b.box(0.1, 0.004, 0.035, { at: [0, 0.025, -0.06], color: "#bcd0b4", rough: 0.3 })
+      for (let row = 0; row < 4; row++) for (let key = 0; key < 4; key++) b.box(0.018, 0.008, 0.018, { at: [-0.036 + key * 0.024, 0.025, -0.02 + row * 0.026], color: key === 3 ? BLUE : "#e9edf4", rough: 0.5, edge: 0.002 })
+    })
+    mug([0.28, TOP, -deep + 0.85])
+    shelf([wide / 2 - 0.17, 0, -deep + 1.1], -Math.PI / 2, { wide: 1.9, high: 2.2, rows: 6, full: 0.93 })
+    shelf([-wide / 2 + 0.17, 0, -deep + 2.35], Math.PI / 2, { wide: 1.1, high: 2.2, rows: 6, full: 0.9 })
+  },
+})
+
+room("salg", {
+  rug: "#8fa3cc", wall: ACCENT("#d3def8"),
+  inside(wide, deep) {
+    hang("salg", wide, deep, WHITE)
+    b.box(1.2, 0.02, 0.07, { at: [BOARDS.salg.at[0], 1.14, -deep + 0.08], ...STEEL })
+    for (const [x, color] of [[-0.4, BLUE], [-0.24, "#0e1117"], [-0.08, "#c0392b"]]) b.cylinder(0.009, 0.009, 0.13, { at: [x, 1.17, -deep + 0.09], turn: [0, 0, Math.PI / 2], color, rough: 0.4 })
+    b.round(0.52, 0.03, { at: [-0.25, TOP - 0.03, -deep + 1.25], ...OAK })
+    b.cylinder(0.035, 0.035, TOP - 0.03, { at: [-0.25, 0, -deep + 1.25], ...BLACK })
+    b.round(0.28, 0.015, { at: [-0.25, 0, -deep + 1.25], ...BLACK })
+    chair([-0.88, 0, -deep + 1.4], Math.PI / 2 + 0.2, "#39465c")
+    chair([0.42, 0, -deep + 1.5], -Math.PI / 2 - 0.4, "#39465c")
+    paper([-0.36, TOP, -deep + 1.32], 0.15)
+    paper([-0.08, TOP, -deep + 1.22], -0.4, "#dfe8ff")
+    b.cylinder(0.005, 0.005, 0.14, { at: [-0.2, TOP + 0.008, -deep + 1.42], turn: [0, 0.5, Math.PI / 2], color: BLUE })
+    mug([-0.42, TOP, -deep + 1.02], BLUE)
+    plant([wide / 2 - 0.3, 0, -deep + 0.35], { high: 1.2, seed: 31, leaves: 20, size: 0.32 })
+  },
+})
+
+room("oppsett", {
+  rug: "#6f7c93", wall: ACCENT("#c3cee4"),
+  inside(wide, deep) {
+    hang("oppsett", wide, deep)
+    table([-0.3, 0, -deep + 0.9], 0, [1.6, 0.72])
+    monitor([-0.62, TOP, -deep + 0.72], 0.2, "#7aa2ff")
+    monitor([0.08, TOP, -deep + 0.72], -0.15)
+    chair([-0.3, 0, -deep + 1.7], Math.PI + 0.2)
+    b.group({ at: [wide / 2 - 0.34, 0, -deep + 1.7], turn: -Math.PI / 2 }, () => {
+      b.box(0.62, 1.95, 0.62, { ...BLACK, edge: 0.012 })
+      for (let unit = 0; unit < 11; unit++) {
+        const y = 0.12 + unit * 0.163
+        b.box(0.54, 0.14, 0.01, { at: [0, y, 0.312], color: unit % 3 ? "#2b303a" : "#39465c", is: "brushed", rough: 0.5 })
+        for (let lamp = 0; lamp < 3; lamp++) b.box(0.012, 0.012, 0.004, { at: [-0.22 + lamp * 0.035, y + 0.065, 0.32], color: lamp === 1 ? "#5ee6a0" : "#7aa2ff", glow: 1.6, edge: 0 })
+      }
+    })
+    plant([-wide / 2 + 0.28, 0, -deep + 0.3], { high: 0.9, seed: 41, leaves: 16, size: 0.28 })
+  },
+})
+
+room("moterom", {
+  rug: "#8593ad", wall: ACCENT("#d3def8"),
+  inside(wide, deep) {
+    hang("moterom", wide, deep)
+    b.box(0.95, 0.04, 2.3, { at: [0.1, TOP - 0.04, -2.55], ...WALNUT, edge: 0.012 })
+    for (const z of [-1.8, -3.3]) b.box(0.5, TOP - 0.04, 0.06, { at: [0.1, 0, z], ...BLACK })
+    for (const z of [-1.85, -2.55, -3.25]) {
+      chair([-0.65, 0, z], Math.PI / 2, "#39465c")
+      chair([0.85, 0, z], -Math.PI / 2, "#39465c")
+      paper([-0.18, TOP, z], Math.PI / 2 + 0.05)
+      paper([0.38, TOP, z], Math.PI / 2 - 0.08)
+    }
+    mug([0.1, TOP, -2.2], BLUE)
+    mug([0.16, TOP, -2.95])
+    plant([-wide / 2 + 0.3, 0, -deep + 0.35], { high: 1.2, seed: 51, leaves: 22, size: 0.34 })
+  },
+})
+// Stålrammen til glassveggen inn til møterommet. Døra er feltet lengst til venstre.
+b.group({ at: [ROOMS.moterom.at[0], 0, -0.1] }, () => {
+  for (const x of [-1.43, -0.33, 0.55, 1.43]) b.box(0.045, 2.62, 0.07, { at: [x, 0, 0], ...BLACK, edge: 0 })
+  for (const y of [0, 2.575]) b.box(2.9, 0.045, 0.07, { at: [0, y, 0], ...BLACK, edge: 0.002 })
+})
 
 export const BUILT = b.geometry()
+export const EVERYTHING = 100
 export const TERRAIN = null
 export const SCATTER = []
 export const WATER = []
 export const ASSETS = []
-
-// ---------------------------------------------------------------- light
-export const LAMPS = [
-  // The one real light: the tube under the green shade, thrown down and forward over the page.
-  { at: [BULB[0], BULB[1] - 0.1, BULB[2]], color: "#fff3e2", power: 92, reach: 26, aim: [0.1, -1, 0.16], wide: 1.26, soft: 0.4, shadow: true },
-  // What comes through the glass: a little green on whatever stands near it.
-  { at: [LAMP.shade[0], LAMP.shade[1] + 1.25, LAMP.shade[2] + 0.5], color: "#4f86ff", power: 2, reach: 7 },
-  // And the rest of the room, a long way behind the visitor: only so much that nothing is lost.
-  { at: [-2.5, 5.2, 8.2], color: "#f0e6d4", power: 34, reach: 26 },
-  { at: [9, 4.6, 4.6], color: "#dfe8e6", power: 80, reach: 22 },
-]
-
-// Seen only in what shines, and as soft light: the window's evening, the white under the shade, the
-// green above it, and a pale wall somewhere behind the visitor.
-export const PANELS = [
-  { at: [BULB[0], LAMP.shade[1] + 0.02, BULB[2]], to: [BULB[0] + 0.05, 0, BULB[2] + 0.35], size: [2.5, 1.25], color: "#fff1da", power: 5 },
-  { at: [2.0, 3.6, WINDOW.z + 0.3], to: [1.6, 2.6, 2], size: [10, 4.6], color: "#5f93bf", power: 0.55 },
-  { at: [LAMP.shade[0], LAMP.shade[1] + 0.45, LAMP.shade[2] + 0.8], to: [LAMP.shade[0] + 0.3, 2.6, 6], size: [2.4, 0.7], color: "#2f62e0", power: 0.9 },
-  { at: [-3.5, 4.6, 8.5], to: [-1.5, 0.5, 0], size: [4.4, 2.6], color: "#f3e6d0", power: 1.7 },
-  // The laptop's screen, out until its lid is up (desk/Desk.js turns it on).
-  { at: [5.53, 1.16, -3.04], to: [4.37, 2.07, -0.43], size: [SCREEN.wide, SCREEN.high], color: "#9fccea", power: 0.0001 },
-]
-export const SCREEN_PANEL = 4
-
-export const MIRROR = { y: 0, strength: 1, scale: 0.5, reach: 0.01 }
-
-export const AIR = [{ kind: "dust", count: 90, box: [6, 3.2, 5], at: [-0.6, 0, 0.8], band: [0.3, 3], size: 0.006, drift: 0.05, fall: -0.002, color: "#ffeccb", glow: 0.3, opacity: 0.45, shy: 0.1 }]
-
+export const AIR = []
+export const LAMPS = []
 export const SETTING = {
-  sun: 0.2, ambient: 0.9, fog: 0, shadow: [7, 11], sunAt: 9, bias: [-0.0003, 0.014], near: 0.05, sunY: 0.62,
-  evenFog: true, shadeBox: [-7, -0.1, -5, 7.2, 4.7, 4], bounce: 1.3, rim: 0,
-  picture: { exposure: 1.08, contrast: 1.1, colour: 1.04, bloom: 0.5, reach: 0.16, corners: 0.75, vignette: 0.24 },
+  sun: 1.15, ambient: 2, fog: 0, shadow: [13, 13], sunAt: 40, bias: [-0.0002, 0.02], near: 0.05, sunY: 0.17, soft: 1.3,
+  shadeBox: [-10.6, -0.5, -4.9, 12.6, HIGH + 0.6, 14.3],
+  bounce: 1.7, shade: 0.55, rim: 0.03,
+  picture: { exposure: 1.5, contrast: 1.08, colour: 1.05, bloom: 0.28, reach: 0.35, corners: 0.3, vignette: 0.1 },
 }
-
-// The second page has the whole desk standing from its start.
-export const EVERYTHING = 100

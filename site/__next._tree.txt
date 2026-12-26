@@ -1,5 +1,5 @@
 :HL["/_next/static/chunks/1g1xhn-dk987t.css","style"]
-:HL["/_next/static/chunks/1bkvrk9_yjz57.css","style"]
+:HL["/_next/static/chunks/2knxej6uia-ev.css","style"]
 :HL["/_next/static/media/ded494f396ddea9f-s.p.3j3x29wbycqkn.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/chunks/3n4ce_3j7dj5a.css","style"]
 :HL["/linnea.png","image"]
@@ -7,4 +7,4 @@
 :HL["/dennis.png","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(journey)","h":64,"c":"$Q2"}]]
-0:{"b":"20wk6SwW6Nu64Ca9LvKGF","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"HXDxa3a_NKO3NPoTSujGN","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

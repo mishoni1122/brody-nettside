@@ -292,7 +292,9 @@ function Drawn({ made, lite }) {
     // without one the wide rail is used, tipped down and opened up so the subject clears the
     // sheet of copy docked at the foot of a phone.
     const tall = portrait && journey.cameraPortrait
-    const fov = samplePath(tall || journey.camera, t, position.current, aim.current)
+    let fov = samplePath(tall || journey.camera, t, position.current, aim.current)
+    // En side kan flytte øyet selv, med et klikk og ikke med rullingen (kontor/Kontor.js).
+    if (journey.eye) fov = journey.eye(position.current, aim.current, fov, portrait, delta)
     camera.position.set(position.current[0], position.current[1], position.current[2])
     camera.lookAt(aim.current[0], aim.current[1], aim.current[2])
     if (portrait && !tall) camera.rotateX(-0.2)
