@@ -1,0 +1,85 @@
+// Tjenestesidene. Hver post blir en egen side på /<sti>, med lenke i bunnlinjen og på forsiden.
+// Prisene er de samme som i components/innhold/lister.js og data/kontor.js: endre alle stedene.
+export const TJENESTER = [
+  {
+    sti: "ai-regnskap",
+    kort: "AI til regnskap",
+    tittel: "AI til regnskap for små bedrifter | Brody",
+    om: "Få orden på bilag, Excel og ubetalte fakturaer med AI. Du kontrollerer, regnskapsføreren godkjenner. Hjelp i Østfold, start med et gratis kurs.",
+    h1: "AI til regnskap for små bedrifter",
+    ingress: "AI fører ikke regnskapet for deg, men tar mye av forarbeidet: kvitteringer blir til lister, regneark svarer på spørsmål, og purringer blir skrevet som utkast. Du kontrollerer, og regnskapsføreren får ryddige bilag.",
+    kan: ["Dette kan AI ta seg av", [
+      ["Kvitteringer blir til en ryddig liste", "Ta bilde av bunken. AI leser dato, beløp, butikk og mva, foreslår kategori og setter alt opp i en tabell du kan sjekke."],
+      ["Spør regnearket på norsk", "«Hvilke kunder kjøpte mindre i høst enn i fjor?» Du får svar og graf uten å skrive formler."],
+      ["Påminnelser om ubetalte fakturaer", "Høflige utkast, tilpasset kunden og hvor lenge det er siden forfall. Du leser over og sender."],
+      ["Klar til årsoppgjøret", "En liste over bilag som mangler, og spørsmålene regnskapsføreren kommer til å stille."],
+    ]],
+    deg: ["Dette må du fortsatt gjøre selv", [
+      ["Kontrollere tallene", "AI kan lese feil, særlig på krøllete kvitteringer. Sammenlign alltid summen med bilaget."],
+      ["Ta vare på bilagene", "Listen erstatter ikke dokumentasjonen. Bilagene må fortsatt lagres slik bokføringsloven krever."],
+      ["La fagfolk godkjenne", "Spør regnskapsføreren om fradrag, mva og årsoppgjør. AI gir forslag, ikke skatteråd."],
+      ["Velge riktig verktøy", "Kundedata og lønn hører hjemme i en bedriftsversjon med avtale, ikke i en gratis chat."],
+    ]],
+    pris: ["Hva koster det?", "Start med gratiskurset, 0 kr", "Vi kan bruke deres egne bilag og regneark i demoen. Vil dere ha en ferdig løsning etterpå, bygger vi den til fastpris fra 10 000 kr."],
+    sporsmal: [
+      ["Kan AI erstatte regnskapsføreren?", "Nei. AI gjør forarbeidet raskere, men en regnskapsfører bør fortsatt kontrollere og godkjenne. Fører du regnskapet selv, er AI en hjelper som rydder og finner feil."],
+      ["Virker det med Tripletex, Fiken eller andre norske systemer?", "Ofte, men ikke alltid på samme måte. Noen systemer kan kobles til, andre bruker filer du laster opp. Vi sjekker hva som virker for dere før dere betaler."],
+      ["Er det trygt å laste opp bilag?", "Det kommer an på verktøyet og hva som står på bilaget. Vi går gjennom hva som er greit, og hva som aldri skal lastes opp."],
+    ],
+    tilbud: { navn: "AI til regnskap og bilag", fra: 10000 },
+  },
+  {
+    sti: "ai-kundeservice",
+    kort: "AI til kundeservice",
+    tittel: "AI til kundeservice og e-post for bedrifter | Brody",
+    om: "La AI skrive svarutkast til kunde-e-post, sortere innboksen og svare på nettsiden. Dere leser over og sender. Start med et gratis kurs i Østfold.",
+    h1: "AI til kundeservice og e-post",
+    ingress: "De fleste kundene spør om det samme: pris, tid, levering og åpningstider. AI kan skrive et svarutkast i bedriftens egen tone på noen sekunder. Dere leser over, retter og sender.",
+    kan: ["Tre måter å begynne på", [
+      ["Svarutkast til kunde-e-post", "Lim inn henvendelsen og få et ferdig utkast. Dette kan dere begynne med samme dag, uten å koble til noe."],
+      ["Innboks som sorterer seg selv", "Henvendelser blir merket som bestilling, spørsmål eller klage, og får et utkast klart til gjennomlesing."],
+      ["Chatbot på nettsiden", "Svarer på åpningstider, priser og timebestilling, også om natta, og sender resten videre til dere."],
+    ]],
+    deg: ["Slik unngår dere dårlige svar", [
+      ["Et menneske sender", "La AI skrive utkast først. Automatiske svar kan vente til dere ser at utkastene holder mål."],
+      ["Gi den fasiten", "Prisliste, leveringstid og vilkår må ligge i oppsettet, ellers gjetter AI."],
+      ["Si fra om at det er AI", "Kunder som skriver med en chatbot, skal få vite det."],
+      ["Pass på personopplysninger", "Vi setter opp rutiner for hva som kan limes inn, og hva som ikke skal det."],
+    ]],
+    pris: ["Hva koster det?", "Start med gratiskurset, 0 kr", "Ta med tre ekte henvendelser, så viser vi svarene på stedet. En ferdig løsning for innboks eller chatbot bygges til fastpris fra 10 000 kr."],
+    sporsmal: [
+      ["Høres svarene ut som en robot?", "Ikke hvis AI får se hvordan dere pleier å skrive. Vi bruker noen av deres egne svar som mal for tonen."],
+      ["Virker det med Outlook og Gmail?", "Ja, begge kan brukes. Hvor mye som skjer av seg selv, avhenger av abonnementet dere har."],
+      ["Hva om AI svarer feil?", "Derfor starter vi med utkast som dere godkjenner. Da ser dere feilene før kunden gjør det."],
+    ],
+    tilbud: { navn: "AI til kundeservice og e-post", fra: 10000 },
+  },
+  {
+    sti: "claude-for-small-business",
+    kort: "Claude for Small Business",
+    tittel: "Claude for Small Business: oppsett på norsk | Brody",
+    om: "Vi setter opp Claude for Small Business for norske bedrifter: abonnement, koblinger, tre arbeidsflyter og to timer opplæring. Fastpris 9 900 kr.",
+    h1: "Claude for Small Business, satt opp for dere",
+    gjelder: "Oppsett av Claude for Small Business",
+    ingress: "Claude for Small Business er en pakke fra Anthropic med ferdige arbeidsflyter og koblinger til verktøy småbedrifter allerede bruker. Vi setter den opp, tilpasser den og lærer dere å bruke den på norsk.",
+    kan: ["Dette er med i oppsettet", [
+      ["Riktig abonnement", "Vi finner ut om dere trenger Pro eller Team, og slår på Small Business-pakken."],
+      ["Koblinger til verktøyene deres", "For eksempel Google Workspace eller Microsoft 365. Hver ansatt ser bare det de har tilgang til fra før."],
+      ["Tre arbeidsflyter tilpasset dere", "For eksempel ukebrief på mandag, tilbud fra stikkord eller oppfølging av ubetalte fakturaer."],
+      ["To timer opplæring", "Med deres egne oppgaver, og en enkel rutine for trygg bruk."],
+    ]],
+    deg: ["Greit å vite før dere bestiller", [
+      ["Ikke alle koblinger passer i Norge", "Mange er laget for amerikanske verktøy. Norske systemer som Tripletex kan ofte kobles til på andre måter, og vi sjekker det før dere betaler."],
+      ["Claude spør først", "Den gjør forarbeidet, og sender, poster eller betaler ingenting før dere har godkjent det."],
+      ["Abonnementet kommer i tillegg", "Dere betaler det direkte til Anthropic. I desember 2026 er det rundt 20 USD i måneden for Pro og rundt 25 USD per bruker for Team."],
+      ["Vi er uavhengige", "Brody er ikke partner med Anthropic. Claude og Claude for Small Business er produkter fra Anthropic."],
+    ]],
+    pris: ["Hva koster oppsettet?", "9 900 kr", "Fastpris for inntil 5 brukere. Flere brukere koster 990 kr per person, og løpende støtte er valgfritt fra 2 000 kr i måneden. For gründere som jobber alene, koster oppsettet 2 490 kr."],
+    sporsmal: [
+      ["Virker Claude på norsk?", "Ja. Dere kan skrive og få svar på norsk, og vi lager arbeidsflytene på norsk."],
+      ["Hva er forskjellen på Claude og ChatGPT?", "Begge er AI-assistenter. Bruker dere allerede ChatGPT og er fornøyde, kan vi hjelpe dere å få mer ut av den i stedet."],
+      ["Kan vi prøve før vi bestemmer oss?", "Ja. Gratiskurset på 60 minutter viser Claude på deres egne oppgaver, uten forpliktelser."],
+    ],
+    tilbud: { navn: "Oppsett av Claude for Small Business, inntil 5 brukere", pris: 9900 },
+  },
+]

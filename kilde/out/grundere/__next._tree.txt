@@ -1,0 +1,9 @@
+:HL["/_next/static/chunks/2atul4dto_8r-.css","style"]
+:HL["/_next/static/media/ded494f396ddea9f-s.p.3j3x29wbycqkn.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/chunks/0w27qa48e4pmc.css","style"]
+:HL["/linnea.png","image"]
+:HL["/mihail.png","image"]
+:HL["/dennis.png","image"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"grundere","h":64,"c":"$Q2"}]]
+0:{"b":"KkcAlFgKQZd3VFJ02w5M5","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

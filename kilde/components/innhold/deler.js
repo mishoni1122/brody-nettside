@@ -58,7 +58,7 @@ export function Kalkulator() {
         {bryter("h", "Timer spart per ansatt i uka", timer, `${komma(timer)} t`, setTimer, 0.5, 8, 0.5)}
         {bryter("a", "Antall ansatte", ansatte, ansatte, setAnsatte, 1, 50, 1)}
         {bryter("r", "Timekostnad per ansatt", kost, `${nok.format(kost)} kr`, setKost, 300, 1500, 50)}
-        <a className="swap" href="/?for=entreprenor" data-mode-to="grunder">Gründer eller entreprenør? Se tilbudet for deg →</a>
+        <a className="swap" href="/grundere" data-mode-to="grunder">Gründer eller entreprenør? Se tilbudet for deg →</a>
       </div>
       <div className="kvittering" aria-live="polite">
         <p className="kv-topp">Verdien av tiden dere kan få tilbake</p>
@@ -105,7 +105,7 @@ const felt = (id, name, label, more = {}) => (
 const valg = (id, name, label, options, start, klasse = "f") => (
   <div className={klasse}><label htmlFor={id}>{label}</label><select id={id} name={name} defaultValue={start || options[0]}>{options.map((one) => <option key={one}>{one}</option>)}</select></div>
 )
-export function Skjema({ art }) {
+export function Skjema({ art, gjelder }) {
   const b = art === "bedrift"
   const [svar, setSvar] = useState(null)
   const [sender, setSender] = useState(false)
@@ -141,7 +141,7 @@ export function Skjema({ art }) {
       <p hidden><label>Ikke fyll ut: <input name="bot" /></label></p>
       {b ? (
         <>
-          {valg("fg", "gjelder", "Hva gjelder det?", ["Gratis AI-kurs", "Oppsett av Claude for Small Business", "Brody-appen (pilot)", "Annet"], null, "f w")}
+          {valg("fg", "gjelder", "Hva gjelder det?", ["Gratis AI-kurs", "Oppsett av Claude for Small Business", "Brody-appen (pilot)", "Annet"], gjelder, "f w")}
           {felt("fn", "navn", "Navn", kontakt.navn)}
           {felt("fc", "bedrift", "Bedrift", { autoComplete: "organization", required: true })}
           {felt("fe", "epost", "E-post", kontakt.epost)}

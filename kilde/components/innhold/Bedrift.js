@@ -1,3 +1,5 @@
+import { Fragment } from "react"
+import { TJENESTER } from "@/data/tjenester"
 import { Demoer, Kalkulator, Priser, Skjema, Svar } from "./deler"
 import { B } from "./lister"
 
@@ -35,6 +37,7 @@ export default function Bedrift() {
   <h2 id="d">Dette kan vi vise dere</h2>
   <p className="lead">Et utvalg av demoene. Vi velger tre som treffer bedriften deres.</p>
   <Demoer liste={B.demos} />
+  <p className="mer">Les mer om {TJENESTER.map(({ sti, kort }, nr) => <Fragment key={sti}>{nr > 0 && (nr === TJENESTER.length - 1 ? " og " : ", ")}<a href={`/${sti}`}>{kort}</a></Fragment>)}.</p>
 </div></section>
 
 <section className="band" id="hjelp" aria-labelledby="hj"><div className="in">
@@ -99,7 +102,7 @@ export default function Bedrift() {
       <li>Enkle rutiner de ansatte kan følge</li>
     </ul>
     <h3 style={{marginTop:"28px"}}>Passer særlig godt for bedrifter i Østfold som</h3>
-    <div className="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><a href="/?for=entreprenor" data-mode-to="grunder" style={{textDecoration:"none"}}><span>Gründere og oppstart →</span></a></div>
+    <div className="tags"><span>Regnskapsbyråer</span><span>Frisører og salonger</span><span>Restauranter og butikker</span><span>Bilverksteder</span><span>Eiendomsmeglere</span><span>Håndverkere og bygg</span><span>Entreprenører</span><span>Advokatfirma</span><span>Klinikker</span><span>Nettbutikker og byråer</span><a href="/grundere" data-mode-to="grunder" style={{textDecoration:"none"}}><span>Gründere og oppstart →</span></a></div>
   </div>
 </div></section>
 

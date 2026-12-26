@@ -1,17 +1,20 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 import Mark from "@/components/brand/Mark"
 import { LENKER } from "@/data/site"
 import { settModus, useModus } from "./modus"
 
 export default function SiteHeader() {
+  const forsiden = usePathname() === "/"
   const modus = useModus()
 
   // Lenker i teksten kan bytte modus (data-mode-to) eller fylle ut skjemaet (data-gjelder).
   useEffect(() => {
     const klikk = (event) => {
-      const bytt = event.target.closest?.("[data-mode-to]")
+      // Undersidene har vanlige lenker mellom sidene.
+      const bytt = forsiden && event.target.closest?.("[data-mode-to]")
       if (bytt && bytt.tagName === "A") {
         event.preventDefault()
         settModus(bytt.dataset.modeTo)
@@ -22,7 +25,7 @@ export default function SiteHeader() {
       const felt = document.getElementById("fg")
       if (gjelder && felt) felt.value = gjelder.dataset.gjelder
       // «Se priser for bedrifter» fra entreprenørsiden.
-      const til = event.target.closest?.('a[href="/#hjelp"]')
+      const til = forsiden && event.target.closest?.('a[href="/#hjelp"]')
       if (til) {
         event.preventDefault()
         settModus("bedrift")
@@ -31,7 +34,7 @@ export default function SiteHeader() {
     }
     document.addEventListener("click", klikk)
     return () => document.removeEventListener("click", klikk)
-  }, [])
+  }, [forsiden])
 
   // Over skrivebordet er linjen gjennomsiktig, over innholdet er den lys.
   useEffect(() => {
@@ -53,7 +56,7 @@ export default function SiteHeader() {
   }, [])
 
   const knapp = (id, navn) => (
-    <button type="button" aria-pressed={modus === id} onClick={() => { settModus(id); if (!document.documentElement.hasAttribute("data-rom")) window.scrollTo({ top: 0 }) }}>{navn}</button>
+    <button type="button" aria-pressed={modus === id} onClick={() => { if (!forsiden) return window.location.assign(id === "grunder" ? "/grundere" : "/"); settModus(id); if (!document.documentElement.hasAttribute("data-rom")) window.scrollTo({ top: 0 }) }}>{navn}</button>
   )
   return (
     <header className="site-header">
@@ -62,7 +65,7 @@ export default function SiteHeader() {
         <div className="seg" role="group" aria-label="Velg hvem siden er for">{knapp("bedrift", "Bedrift")}{knapp("grunder", "Entreprenør")}</div>
         {["bedrift", "grunder"].map((id) => (
           <nav key={id} className={`desktop-nav for-${id[0]}`} aria-label="Hovedmeny">
-            {LENKER[id].map(([href, navn]) => <a key={href} href={href}>{navn}</a>)}
+            {LENKER[id].map(([href, navn]) => <a key={href} href={forsiden || id === "grunder" ? href : `/${href}`}>{navn}</a>)}
           </nav>
         ))}
         <a className="btn g for-b" href="#bestill">Bestill<span>&nbsp;gratis kurs</span></a>

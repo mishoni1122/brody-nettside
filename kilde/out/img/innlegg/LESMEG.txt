@@ -1,0 +1,2 @@
+Bilder til Brody sine SoMe-innlegg. Publer henter dem fra https://brody.no/img/innlegg/<filnavn>.
+Ikke slett filer som ligger i Publer-køen.

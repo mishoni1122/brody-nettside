@@ -1,18 +1,18 @@
 // Det nettstedet sier om seg selv, samlet ett sted.
 export const site = {
   name: "Brody",
-  title: "Gratis AI-kurs for bedrifter i Fredrikstad, Sarpsborg og Moss | Brody",
+  title: "Gratis AI-kurs for bedrifter i Fredrikstad og Østfold | Brody",
   description:
-    "Gratis AI-kurs på 60 minutter for små og mellomstore bedrifter i Fredrikstad, Sarpsborg og Moss. Live demoer på deres egne oppgaver, trygg bruk og hjelp til å effektivisere arbeidsflyten.",
+    "Gratis AI-kurs på 60 minutter for bedrifter i Fredrikstad, Sarpsborg og Moss. Live demoer på deres egne oppgaver, trygg bruk og hjelp til å komme i gang.",
   url: "https://brody.no",
   loader: "Brody",
 }
 
-// Tittel og beskrivelse når siden viser tilbudet for entreprenører (/?for=entreprenor).
+// Tittel og beskrivelse for entreprenører, både på /grundere og når forsiden viser det tilbudet (/?for=entreprenor).
 export const siteG = {
-  title: "Gratis AI-kurs for gründere og entreprenører i Østfold | Brody",
+  title: "Gratis AI-kurs for gründere i Østfold | Brody",
   description:
-    "Gratis AI-kurs på 60 minutter for gründere og entreprenører i Fredrikstad, Sarpsborg og Moss. Lær å bruke AI til forretningsplan, nettside, markedsføring og salg. Gründerpriser.",
+    "Gratis AI-kurs på 60 minutter for gründere og entreprenører i Østfold. Bruk AI til forretningsplan, budsjett, nettside og de første kundene.",
 }
 
 export const LENKER = {

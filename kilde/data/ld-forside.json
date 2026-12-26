@@ -1,0 +1,81 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Course",
+   "name": "Gratis AI-kurs for bedrifter",
+   "description": "60 minutter med live demoer av AI på bedriftens egne oppgaver: kunde-e-post, tilbud, møtereferater og trygg bruk.",
+   "inLanguage": "nb",
+   "provider": {
+    "@id": "https://brody.no/#bedrift"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "NOK",
+    "category": "Free"
+   },
+   "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": [
+     "Onsite",
+     "Online"
+    ],
+    "courseWorkload": "PT1H"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Hva er haken med et gratis kurs?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ingen hake. Dere får et nyttig kurs og en prompt-pakke dere kan bruke med en gang. Vil dere ha hjelp til å sette opp løsninger etterpå, kan vi snakke om det, men det er helt frivillig."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Vi har ikke tid til et kurs.",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Det er nettopp derfor kurset finnes. Én time nå kan spare flere timer hver uke, og vi tilpasser tidspunktet til dere."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Vi bruker allerede ChatGPT.",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Flott. Da viser vi det neste steget: faste rutiner og automatisering, ikke bare chat."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Hva med personvern og kundedata?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Trygg bruk har en egen del i kurset. Vi går gjennom hva som er trygt å bruke AI til, og hva som aldri skal limes inn."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Må vi ha teknisk kompetanse?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nei. Kurset er laget for vanlige ansatte og ledere, uten teknisk prat."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Holder dere kurset hos oss eller digitalt?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Begge deler går fint. Si hva som passer best i skjemaet."
+     }
+    }
+   ]
+  }
+ ]
+}
