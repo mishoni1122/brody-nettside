@@ -26,7 +26,9 @@ export function rendererMode() {
     // the full picture on a machine that would be given the lighter one, or the other way about.
     const asked = new URLSearchParams(window.location.search).get("render")
     if (asked === "full" || asked === "lite") return asked
-    return software || window.innerWidth < 768 || window.innerHeight <= 480 || (navigator.hardwareConcurrency || 8) <= 4 ? "lite" : "full"
+    // Uten skjermkort viser siden bildet av kontoret: det er like fint, og tregt ville det vært likevel.
+    if (software) return "html"
+    return window.innerWidth < 768 || window.innerHeight <= 480 || (navigator.hardwareConcurrency || 8) <= 4 ? "lite" : "full"
   } catch {
     return "html"
   }

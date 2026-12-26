@@ -1,9 +1,9 @@
 /* Kontoret: ordene i hallen, skiltene over dørene og panelet i hvert rom. Teksten på skilt og i
    rommene står i data/kontor.js. Under kontoret gjelder components/innhold/innhold.css. */
-.journey-main.journey-main { --journey-beat: 100svh; --blaa: #1f4fd8; --blekk: #14181f; --dus: #4a5464; }
+.journey-main.journey-main { --journey-beat: 100svh; --journey-shade: 0%; --journey-shade-foot: 0%; --blaa: #1f4fd8; --blekk: #14181f; --dus: #4a5464; }
 .journey-main.journey-main[data-live]::before, .journey-main.journey-main::after { content: none; }
 .journey-main .journey-beat.journey-beat { justify-content: flex-start; align-items: center; min-height: 100svh; padding: clamp(5rem, 11.5vh, 8rem) var(--gutter) 0; }
-.journey-main .journey-panel--hero { position: relative; inset: auto; z-index: 1; width: 100%; max-width: 56rem; margin: 0 auto; padding: 0; text-align: center; color: var(--blekk); pointer-events: none; transition: opacity 0.35s, visibility 0.35s; }
+.journey-main .journey-panel--hero { position: relative; inset: auto; z-index: 1; width: 100%; max-width: 56rem; margin: 0 auto; padding: 0; text-align: center; color: #fff; pointer-events: none; transition: opacity 0.35s, visibility 0.35s; }
 .journey-main .journey-panel--hero a { pointer-events: auto; }
 .journey-main .journey-panel--hero h1 { max-width: none; margin: 0; font-size: clamp(2rem, min(3.7vw, 6.4vh), 3.9rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
 .journey-main .journey-panel--hero .journey-lede { max-width: 48rem; margin: 0.8rem auto 0; font-size: clamp(1rem, 1.2vw, 1.2rem); line-height: 1.45; text-wrap: balance; }
@@ -43,6 +43,48 @@
 .rom-lukk:hover { background: #dfe5f1; }
 .rom-lukk svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
+/* Vertene: knappen som starter samtalen, og panelet med det de sier. */
+.vert-start, .vert { position: absolute; bottom: 5.4rem; left: var(--gutter); pointer-events: auto; border-radius: 0.9rem; background: #fff; color: var(--blekk); box-shadow: 0 2px 6px rgb(14 17 23 / 0.16), 0 14px 40px rgb(14 17 23 / 0.26); }
+.vert-start { display: flex; align-items: center; gap: 0.85rem; min-height: 4rem; padding: 0.55rem 1.15rem 0.55rem 0.65rem; border: 0; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.18s; }
+.vert-start:hover { background: #e3e9f7; }
+.vert-start b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+.vert small { font-size: 0.86rem; color: var(--dus); }
+.vert-start small { font-size: 0.9rem; color: var(--dus); }
+.vert-hoder { display: flex; }
+.vert-hoder img { width: 2.9rem; height: 2.9rem; margin-left: -0.75rem; border: 2px solid #fff; border-radius: 50%; }
+.vert-hoder img:first-child { margin-left: 0; }
+[data-gar]:not([data-rom]) .vert-start { visibility: hidden; }
+.vert { width: min(23rem, calc(100vw - 2 * var(--gutter))); padding: 0.85rem 1rem 0.9rem; }
+.vert p { margin: 0; }
+.vert header { display: flex; align-items: center; gap: 0.6rem; }
+.vert header img { width: 2.6rem; height: 2.6rem; border-radius: 50%; }
+.vert[data-snakker] header img { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blaa); }
+.vert header p { flex: 1; line-height: 1.2; }
+.vert header b { display: block; font-size: 1.05rem; }
+.vert button { border: 0; font: inherit; color: inherit; cursor: pointer; }
+.vert svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vert header button, .vert-mik, .vert-send { display: grid; flex: none; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; background: #eef1f7; }
+.vert header button:hover, .vert-send:hover, .vert-forslag button:hover { background: #dfe5f1; }
+.vert-hort { margin-top: 0.6rem !important; font-size: 0.95rem; line-height: 1.35; color: var(--dus); }
+.vert-hort span { font-weight: 650; }
+.vert-tekst { min-height: 2.9em; margin-top: 0.6rem !important; font-size: 1.08rem; line-height: 1.42; text-wrap: pretty; }
+.vert .btn { margin-top: 0.6rem; }
+.vert-forslag { display: flex; overflow: hidden; gap: 0.4rem; margin-top: 0.7rem; }
+.vert-forslag button { flex: 1 1 auto; white-space: nowrap; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 0.45rem; background: #eef1f7; font-size: 0.92rem; font-weight: 600; }
+.vert form { display: flex; gap: 0.45rem; margin-top: 0.7rem; }
+.vert input { flex: 1; min-width: 0; height: 2.75rem; padding: 0 0.85rem; border: 1px solid #b9c3d4; border-radius: 0.6rem; background: #fff; color: inherit; font: inherit; font-size: 1rem; }
+.vert .vert-mik { background: var(--blaa); color: #fff; }
+.vert .vert-mik:hover { background: #1a43b8; }
+.vert .vert-mik[aria-pressed="true"] { animation: vert-lytt 1.3s ease-in-out infinite; }
+@keyframes vert-lytt { 50% { box-shadow: 0 0 0 0.45rem rgb(31 79 216 / 0.28); } }
+
+@media (orientation: landscape) and (max-width: 1100px), (orientation: landscape) and (max-height: 640px) {
+  .vert { padding: 0.6rem 0.75rem 0.7rem; }
+  .vert :is(.vert-forslag, .vert-hort) { display: none; }
+  .vert-tekst { font-size: 1rem; }
+  [data-rom] .vert { width: calc(100vw - 3 * var(--gutter) - clamp(23rem, 34vw, 30rem)); min-width: 15rem; max-width: 23rem; }
+}
+
 /* Lavt eller middels bredt vindu. */
 @media (min-width: 768px) and (max-width: 1100px) { .oversikt button { padding: 0 0.7rem; font-size: 0.93rem; } }
 @media (max-height: 620px) and (orientation: landscape) {
@@ -64,6 +106,21 @@
   [data-rom] .oversikt { display: none; }
   .rom { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 58svh; margin: 0; padding: 1.4rem var(--gutter) max(1.4rem, env(safe-area-inset-bottom)); border-radius: 1.1rem 1.1rem 0 0; }
   @keyframes rom-inn { from { opacity: 0; transform: translateY(2rem); } }
+  /* Vertene over knappene i hallen, og som en smal stripe over panelet i rommene. */
+  .vert-start { right: var(--gutter); bottom: 11.4rem; }
+  .vert { right: var(--gutter); bottom: 4.9rem; width: auto; }
+  .omvisning:has(.vert) .oversikt { display: flex; right: 0; left: 0; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .omvisning:has(.vert) .oversikt button { flex: none; padding: 0 0.9rem; }
+  [data-rom] .omvisning.omvisning .oversikt { display: none; }
+    .rom { height: 52svh; max-height: none; }
+  [data-rom] .vert-start { right: auto; bottom: calc(52svh + 0.6rem); padding: 0.4rem 0.9rem 0.4rem 0.5rem; }
+  [data-rom] .vert-start small { display: none; }
+  [data-rom] .vert { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.7rem; align-items: center; bottom: calc(52svh + 0.6rem); min-height: 4rem; padding: 0.6rem 0.6rem 0.6rem 0.95rem; }
+  [data-rom] .vert :is(.vert-forslag, .vert-hort, header img, header p, .btn), [data-rom] .vert form:has(.vert-mik) > :not(.vert-mik) { display: none; }
+  [data-rom] .vert:not(:has(.vert-mik)) { grid-template-columns: 1fr; }
+  [data-rom] .vert form { margin: 0; }
+  [data-rom] .vert header { position: absolute; top: -3.2rem; right: 0; }
+  [data-rom] .vert .vert-tekst { min-height: 0; margin: 0 !important; font-size: 1rem; line-height: 1.35; }
 }
 @media (min-width: 600px) and (orientation: portrait) { .oversikt { grid-template-columns: repeat(3, 1fr); } }
 /* Telefon på tvers: skiltene får ikke plass, men dørene kan trykkes på, og rommene står nederst. */
@@ -73,6 +130,14 @@
   .journey-main .journey-panel--hero h1 { font-size: 1.45rem; }
   .oversikt { bottom: 0.5rem; max-width: calc(100vw - 1rem); }
   .oversikt button { padding: 0 0.55rem; font-size: 0.85rem; }
+  .vert-start, .vert { bottom: 3.9rem; }
+  .vert-start { min-height: 3rem; padding: 0.3rem 0.8rem 0.3rem 0.4rem; }
+  .vert-start small { display: none; }
+  .vert header { position: absolute; top: 0.35rem; right: 0.4rem; }
+  .vert header :is(img, p) { display: none; }
+  .vert form { margin-top: 0.9rem; }
+  .vert .vert-tekst { min-height: 1.4em; margin: 0 !important; padding-right: 6rem; font-size: 0.95rem; }
+  [data-rom] :is(.vert, .vert-start) { bottom: 0.8rem; }
 }
 .journey-root[data-flat] .rom { animation-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .rom.rom { animation: none; } }
@@ -80,8 +145,6 @@
 [data-over-innhold] .omvisning { visibility: hidden; }
 [data-over-innhold] .omvisning * { visibility: hidden; }
 [data-dekket] .journey-backdrop { visibility: hidden; }
-/* Taket i hallen er lyst nok i seg selv bak menyen. */
-html:not([data-over-innhold]) body .site-header.site-header::before { background: none; }
-html:not([data-over-innhold]) .seg { background: rgb(255 255 255 / 0.8); }
-html:not([data-over-innhold]) .seg button[aria-pressed="true"] { background: var(--j-ink); color: #fff; }
-[data-rom]:not([data-over-innhold]) .site-header.site-header { background: rgb(255 255 255 / 0.92); }
+/* Taket i hallen er mørkt nok i seg selv bak menyen. */
+html:not([data-over-innhold]) body .site-header.site-header::before { content: none; }
+[data-rom]:not([data-over-innhold]) .site-header.site-header { background: rgb(14 17 23 / 0.82); }

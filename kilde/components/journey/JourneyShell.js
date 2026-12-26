@@ -58,9 +58,14 @@ export default function JourneyShell({ children, still = null }) {
     // (`data-flat`: the page has looked, and no scene can be drawn on it.)
     <div className="journey-root" data-renderer={mode} data-backdrop={film ? "film" : "scene"} data-flat={known && mode === "html" && !film ? "" : undefined} data-still={still ? "" : undefined}>
       <div className="journey-backdrop" aria-hidden="true">
+        {/* Et bilde av samme utsnitt: det første den besøkende ser, og alt der WebGL ikke finnes. */}
+        {!film && journey?.poster && (
+          <picture>
+            {journey.posterTall && <source media="(orientation: portrait)" srcSet={asset(journey.posterTall)} />}
+            <img className="journey-poster" src={asset(journey.poster)} alt="" fetchPriority="high" />
+          </picture>
+        )}
         {mode !== "html" && scene && <Stage lite={mode === "lite"} onFailure={fallback} />}
-        {/* Where WebGL cannot run, a still of the page's opening view (`poster`), behind the copy. */}
-        {known && mode === "html" && !film && journey?.poster && <img className="journey-poster" src={asset(journey.poster)} alt="" />}
         {BACKDROP_PARTS.map((Part, index) => (
           <Part key={index} mode={mode} journey={journey} />
         ))}

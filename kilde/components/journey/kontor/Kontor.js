@@ -6,119 +6,105 @@ import { useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useLayoutEffect, useState } from "react"
 import * as THREE from "three"
 import { useModus } from "@/components/site/modus"
-import { getRide, stirScene, stirShadows } from "../store"
-import { THEME } from "../theme"
-import { createBuilder } from "../world/build"
-import { createMaterial } from "../world/style"
-import { whole } from "../world/surfaces"
-import { BOARDS } from "../world/world"
+import { getRide, holdAsset, stirScene } from "../store"
 import { FLATE, PEKER, SKILT, hvor } from "./besok"
 import { foran, her, paVei } from "./gange"
-import { DOOR, DOORS, PIN, ROOMS, SCREEN, inRoom } from "./plan"
+import { hentBygg } from "./Bygg"
+import { BOARDS, DOOR, DOORS, PIN, ROOMS, SCREEN, inRoom } from "./plan"
 import { lagSkjermer } from "./skjermer"
+import Folge from "../verter/Folge"
 
-const BLUE = "#1f4fd8"
 const LEAF = DOOR.wide - 0.012
 const GLASS_DOOR = { left: -1.405, wide: 1.05, high: 2.5 }
+const SIDES = { kunder: [-1.5, 1.5], regnskap: [-0.98, 0.86], salg: [-1.05, 1.05], oppsett: [-1.08, 1.08] }
+const HEAD = 2.62
 
-function dorblad() {
-  const b = createBuilder({ edge: 0.005 })
-  const paint = { color: BLUE, is: "painted", rough: 0.38 }
-  const [mid, high] = [LEAF / 2, DOOR.high - 0.015]
-  // Et smalt vindu i døra slipper lyset fra rommet ut i hallen.
-  b.box(0.3, high, 0.045, { at: [0.15, 0.008, 0], ...paint })
-  b.box(LEAF - 0.44, high, 0.045, { at: [0.44 + (LEAF - 0.44) / 2, 0.008, 0], ...paint })
-  b.box(0.15, 0.45, 0.045, { at: [0.37, 0.008, 0], ...paint })
-  b.box(0.15, 0.3, 0.045, { at: [0.37, high - 0.292, 0], ...paint })
-  b.box(0.15, high - 0.74, 0.012, { at: [0.37, 0.455, 0], color: "#e8f0ff", is: "frost", glow: 0.55, edge: 0 })
-  for (const side of [-1, 1]) {
-    b.box(0.045, 0.16, 0.012, { at: [LEAF - 0.075, 0.97, side * 0.027], color: "#d6dade", is: "brushed" })
-    b.box(0.13, 0.018, 0.018, { at: [LEAF - 0.12, 1.06, side * 0.062], color: "#d6dade", is: "brushed" })
-    b.box(0.018, 0.018, 0.045, { at: [LEAF - 0.065, 1.06, side * 0.042], color: "#d6dade", is: "brushed" })
-  }
-  b.box(LEAF - 0.1, 0.12, 0.004, { at: [mid, 0.03, 0.024], color: "#c3c8ce", is: "brushed", edge: 0 })
-  return b.geometry()
-}
-function glassramme() {
-  const b = createBuilder({ edge: 0.003 })
-  const { wide, high } = GLASS_DOOR
-  const black = { color: "#1b1e24", is: "painted", rough: 0.5 }
-  for (const x of [0.02, wide - 0.02]) b.box(0.04, high, 0.04, { at: [x, 0.03, 0], ...black })
-  for (const y of [0.03, high - 0.01]) b.box(wide, 0.04, 0.04, { at: [wide / 2, y, 0], ...black })
-  for (const side of [-1, 1]) b.box(0.025, 0.6, 0.025, { at: [wide - 0.09, 0.8, side * 0.05], color: BLUE, is: "painted" })
-  return b.geometry()
-}
-
-function lag() {
+// Det som er bygget, med dørene hengt på hengslene sine og glasset og skjermene satt inn.
+function lag(bygg) {
   const group = new THREE.Group()
-  const kept = []
+  const kept = [bygg]
   const keep = (thing) => (kept.push(thing), thing)
-  const put = (geometry, material, into = group, casts = true) => {
-    const mesh = new THREE.Mesh(geometry, material)
-    mesh.castShadow = mesh.receiveShadow = casts
+  group.add(bygg.fast)
+
+  // En flate i et roms eget mål. `into` er en dør, som har målet sitt fra hengslet.
+  const plane = ([x0, x1, y0, y1], z, material, into) => {
+    const mesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(x1 - x0, y1 - y0)), material)
+    mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, z)
     into.add(mesh)
     return mesh
   }
-  const stuff = keep(createMaterial(THEME.style))
-  const leaf = keep(dorblad())
-  const ramme = keep(glassramme())
-  whole(leaf)
-  whole(ramme)
+  const frost = keep(new THREE.MeshBasicMaterial({ color: "#c9d6ee", transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }))
   const doors = {}
-  for (const id of ["kunder", "regnskap", "salg", "oppsett"]) {
+  for (const id of Object.keys(ROOMS)) {
+    const { at, turn } = ROOMS[id]
+    const glass = id === "moterom"
+    const edge = glass ? GLASS_DOOR.left : -LEAF / 2
     const hinge = new THREE.Group()
-    hinge.position.set(...inRoom(id, [-LEAF / 2, 0, -0.14]))
-    hinge.rotation.y = ROOMS[id].turn
-    put(leaf, stuff, hinge)
-    group.add(hinge)
-    doors[id] = { hinge, open: 0, shut: ROOMS[id].turn, most: 1.75 }
+    const pivot = inRoom(id, [edge, 0, -0.1])
+    hinge.position.set(...pivot)
+    // Delene står i kontorets mål: de flyttes så hengslet blir midten, og svinges derfra.
+    const leaf = bygg.dorer[id]
+    leaf.position.set(-pivot[0], 0, -pivot[2])
+    hinge.add(leaf)
+    const own = new THREE.Group()
+    own.rotation.y = turn
+    hinge.add(own)
+    const room = new THREE.Group()
+    room.position.set(at[0], 0, at[1])
+    room.rotation.y = turn
+    group.add(hinge, room)
+    if (glass) {
+      plane([0.04, GLASS_DOOR.wide - 0.04, 0.05, GLASS_DOOR.high], 0, bygg.glass, own)
+      plane([-0.33, 0.55, 0.05, HEAD], -0.1, bygg.glass, room)
+      plane([0.55, 1.45, 0.05, HEAD], -0.1, bygg.glass, room)
+      for (const [y0, y1] of [[1.0, 1.16], [1.2, 1.23], [0.93, 0.96]]) {
+        plane([0.04, GLASS_DOOR.wide - 0.04, y0, y1], 0.001, frost, own)
+        plane([-0.31, 1.43, y0, y1], -0.099, frost, room)
+      }
+    } else {
+      plane([0.2, 0.36, 0.4, DOOR.high - 0.3], 0, bygg.glass, own)
+      const [from, to] = SIDES[id]
+      for (const box of [[from, -0.6, 0.05, HEAD], [0.6, to, 0.05, HEAD], [-0.6, 0.6, DOOR.high + 0.04, HEAD]]) plane(box, -0.1, bygg.glass, room)
+    }
+    doors[id] = { hinge, open: 0, most: glass ? 1.5 : 1.75 }
   }
-
-  // Glasset: nesten usynlig, med et frostet bånd i øyehøyde.
-  const clear = keep(new THREE.MeshBasicMaterial({ color: "#dfeaff", transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide }))
-  const frost = keep(new THREE.MeshBasicMaterial({ color: "#f4f8ff", transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide }))
-  const pane = (wide, high, x, into) => {
-    put(keep(new THREE.PlaneGeometry(wide, high)), clear, into, false).position.set(x, high / 2 + 0.05, 0)
-    for (const [y, tall] of [[1.0, 0.2], [1.24, 0.05], [0.84, 0.05]]) put(keep(new THREE.PlaneGeometry(wide, tall)), frost, into, false).position.set(x, y, 0.002)
-  }
-  const wall = new THREE.Group()
-  wall.position.set(ROOMS.moterom.at[0], 0, -0.1)
-  pane(0.84, 2.52, 0.11, wall)
-  pane(0.84, 2.52, 0.99, wall)
-  group.add(wall)
-  const hinge = new THREE.Group()
-  hinge.position.set(ROOMS.moterom.at[0] + GLASS_DOOR.left, 0, -0.1)
-  put(ramme, stuff, hinge)
-  pane(GLASS_DOOR.wide - 0.08, GLASS_DOOR.high - 0.05, GLASS_DOOR.wide / 2, hinge)
-  group.add(hinge)
-  doors.moterom = { hinge, open: 0, shut: 0, most: 1.5 }
 
   const skjermer = keep(lagSkjermer(stirScene))
-  const show = (id, [wide, high], at, turn, shine = 1) => {
-    const material = keep(new THREE.MeshBasicMaterial({ map: skjermer.bilder[id], color: new THREE.Color(shine, shine, shine) }))
-    const mesh = put(keep(new THREE.PlaneGeometry(wide, high)), material, group, false)
+  const show = (id, [wide, high], at, turn, shine) => {
+    const mesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(wide, high)), keep(new THREE.MeshBasicMaterial({ map: skjermer.bilder[id], color: new THREE.Color(shine, shine, shine) })))
     mesh.position.set(...at)
     mesh.rotation.y = turn
+    group.add(mesh)
   }
-  show("pult", SCREEN.size, [SCREEN.at[0], SCREEN.at[1], SCREEN.at[2] + 0.006], 0)
-  for (const [id, { size, at }] of Object.entries(BOARDS)) show(id, size, inRoom(id, [at[0], at[1], -ROOMS[id].deep + 0.058]), ROOMS[id].turn, id === "salg" ? 0.8 : 0.86)
-  return { group, doors, skjermer, dispose: () => kept.forEach((thing) => thing.dispose()) }
+  show("pult", SCREEN.size, [SCREEN.at[0], SCREEN.at[1], SCREEN.at[2] + 0.006], 0, 0.86)
+  for (const [id, { size, at }] of Object.entries(BOARDS)) show(id, size, inRoom(id, [at[0], at[1], -ROOMS[id].deep + 0.058]), ROOMS[id].turn, 0.74)
+  return { group, doors, rundt: bygg.rundt, dispose: () => kept.forEach((thing) => thing.dispose()), skjermer }
 }
 
 const spot = new THREE.Vector3()
 
-export default function Kontor() {
+export default function Kontor({ lite }) {
   const gl = useThree((state) => state.gl)
   const modus = useModus()
   const [office, setOffice] = useState(null)
   useLayoutEffect(() => {
-    const next = lag()
-    setOffice(next)
+    let live = true
+    let next = null
+    const arrived = holdAsset()
+    hentBygg(gl, lite).then((bygg) => {
+      if (!live) return bygg.dispose()
+      next = lag(bygg)
+      setOffice(next)
+    }).catch((error) => {
+      // Uten kontoret viser siden bildet av det i stedet (StageBoundary i Stage.js).
+      if (live) setOffice(() => { throw error })
+    }).finally(arrived)
     return () => {
-      next.dispose()
+      live = false
+      next?.dispose()
       document.documentElement.removeAttribute("data-gar")
     }
-  }, [gl])
+  }, [gl, lite])
   useEffect(() => {
     office?.skjermer.vis(modus === "grunder" ? "g" : "b")
   }, [office, modus])
@@ -127,7 +113,6 @@ export default function Kontor() {
     if (!office) return
     const here = hvor()
     const { still } = getRide()
-    let moved = false
     for (const [id, door] of Object.entries(office.doors)) {
       const near = foran(id, her())
       // Åpen for den som er på vei inn, inne, eller ikke helt ute igjen. På gløtt under pekeren.
@@ -136,10 +121,9 @@ export default function Kontor() {
       if (Math.abs(goal - door.open) < 0.001) continue
       door.open = still ? goal : door.open + (goal - door.open) * (1 - Math.exp(-Math.min(delta, 0.05) * 3.4))
       if (Math.abs(goal - door.open) < 0.002) door.open = goal
-      door.hinge.rotation.y = door.shut + door.open * door.most
-      moved = true
+      door.hinge.rotation.y = door.open * door.most
+      stirScene()
     }
-    if (moved) stirShadows()
 
     // Skiltene og flatene man kan trykke på.
     const shown = !here && !paVei()
@@ -166,5 +150,10 @@ export default function Kontor() {
     }
   }, -3)
 
-  return office && <primitive object={office.group} />
+  return office && (
+    <>
+      <primitive object={office.group} />
+      <Folge rundt={office.rundt} lite={lite} />
+    </>
+  )
 }

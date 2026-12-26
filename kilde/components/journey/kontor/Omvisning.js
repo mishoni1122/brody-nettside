@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react"
 import { ROM, rom } from "@/data/kontor"
 import { useModus } from "@/components/site/modus"
 import { stirScene } from "../store"
+import Vertene from "../verter/Vertene"
 import { DRA, FLATE, PEKER, SKILT, gaTil, hvor, useBesok } from "./besok"
 
 const HASH = "#rom-"
@@ -107,6 +108,8 @@ export default function Omvisning() {
           </button>
         ))}
       </nav>
+
+      <Vertene />
 
       {tekst && (
         <aside key={valgt.id + who} ref={panel} className="rom" tabIndex={-1} aria-labelledby="rom-tittel">

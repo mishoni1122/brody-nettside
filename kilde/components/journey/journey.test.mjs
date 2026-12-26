@@ -860,3 +860,23 @@ test("a journey's poster is a picture the site has", () => {
     assert.doesNotThrow(() => readFileSync(new URL(`../../public${journey.poster}`, import.meta.url)), `${journey.id}: public${journey.poster} is not there`)
   }
 })
+
+test("vertene har lyd til alt de sier, og finner riktig svar", async () => {
+  const { existsSync, readFileSync } = await import("node:fs")
+  const { alleLyder } = await import("../../data/verter.mjs")
+  const { finnSvar } = await import("./verter/svar.mjs")
+  const sted = new URL("../../public/verter/lyd/", import.meta.url)
+  const munn = JSON.parse(readFileSync(new URL("munn.json", sted)))
+  for (const [navn, , tekst] of alleLyder()) {
+    assert.ok(existsSync(new URL(`${navn}.mp3`, sted)), navn)
+    assert.equal(munn[navn].s.length, tekst.split(/(?<=[.!?])\s+/).length, navn)
+  }
+  for (const [sporsmal, fasit] of [
+    ["Hva koster det?", "gratis"], ["er kurset gratis", "kurs"], ["hvordan bestiller jeg", "bestill"], ["hvem er dere", "hvem"], ["er du et ekte menneske", "ekte"],
+    ["er det trygt", "trygt"], ["er det trygt med kundedata", "trygt"], ["kan dere komme til oss i moss", "hvor"], ["hvor lang tid tar det", "tid"], ["tusen takk", "takk"], ["hva er været i morgen", "uforstatt"],
+    ["kan dere hjelpe oss med regnskap", "regnskap"], ["kan dere svare på e-post for oss", "kunder"], ["jeg vil skrive et tilbud raskere", "salg"], ["hei kan dere lage en nettside til meg", "oppsett"], ["vis meg møterommet", "moterom"],
+  ]) {
+    const { id, rom } = finnSvar(sporsmal)
+    assert.equal(rom || id, fasit, sporsmal)
+  }
+})

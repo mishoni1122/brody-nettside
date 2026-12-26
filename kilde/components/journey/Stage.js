@@ -124,7 +124,8 @@ function Driver({ stage }) {
         if (!waiting && now - clear >= 80 && handed !== now) waiting = hand().some(unready)
         if (waiting) clear = now
         const late = now - asked >= 6000
-        if ((now - clear < 80 || assetsLoading()) && !late) return
+        // (Kontoret er noen megabyte. Bildet av det står der imens, så det er ingen hast.)
+        if ((now - clear < 80 && !late) || (assetsLoading() && now - asked < 90000)) return
         // Then two pictures are worked out and not drawn. What a page puts on the things it finds in the
         // scene it puts on at its first picture, or at its second where another part has to speak
         // first, and each such thing is a shader more to wait for.

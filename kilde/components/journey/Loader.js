@@ -20,7 +20,7 @@ export default function Loader({ enabled }) {
     }
     // A film's page is sent with the film's first picture on it (the film kit's FilmPoster.js): opened
     // there, a site has something to show from the start, and a cover would only take it away.
-    if (!opened.current && document.querySelector(".journey-film-poster")) return
+    if (!opened.current && document.querySelector(".journey-film-poster, .journey-poster")) return
     setWaiting(true)
     const timeout = setTimeout(() => setWaiting(false), 7000)
     return () => clearTimeout(timeout)

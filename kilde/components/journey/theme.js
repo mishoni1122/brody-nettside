@@ -112,16 +112,16 @@ const SYSTEM = { display: 'system-ui, "Segoe UI", "Helvetica Neue", sans-serif',
 export const THEMES = {
   brody: {
     label: "Brody",
-    why: "Brody 4.0-paletten: blå, nesten svart og lys grå, i et lyst kontor.",
+    why: "Brody 4.0-paletten: blå, nesten svart og lys grå, i et varmt kontor.",
     style: "matte",
     accent: "#1f4fd8", main: "#1f4fd8", deep: "#15358f", soft: "#d3def8", tint: "#dfe8ff", glass: "#7f9fcd",
     button: ["#1f4fd8", "#ffffff"],
     card: "#ffffff", city: "#c3cad6", ground: "#2c1d14", ink: "#14181f", paper: "#f6f7f9", night: "#0e1117",
-    // Formiddag inn gjennom vinduene.
+    // Lyset i kontoret er regnet ut på forhånd (kontor/Bygg.js). Dette er bare tonen på siden.
     light: [[0, {
-      skyTop: "#7fa8dc", skyHorizon: "#e3ebf3", glow: "#f3ecdb", sun: "#fff6e2", sunSize: 0, stars: 0,
+      skyTop: "#15171b", skyHorizon: "#2a2c31", glow: "#2a2c31", sun: "#fff6e2", sunSize: 0, stars: 0,
       key: "#ffe9c9", bounce: "#a8a49d", fog: "#e6eaef",
-      light: 1.5, ambient: 0.85, glowLife: 1, ui: 1, sunY: 0.17,
+      light: 1.5, ambient: 0.85, glowLife: 1, ui: 0, sunY: 0.17,
     }]],
     fonts: { display: "var(--font-display), system-ui, sans-serif", body: "var(--font-display), system-ui, sans-serif", mono: SYSTEM.mono, note: "var(--font-display), system-ui, sans-serif" },
   },

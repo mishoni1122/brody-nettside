@@ -6,6 +6,7 @@ import { k } from "./rig.js"
 export const HOME = {
   id: "home",
   poster: "/posters/home.webp",
+  posterTall: "/posters/home-tall.webp",
   beats: [{ key: "hero", chapter: "kontor" }],
   chapters: [{ id: "kontor", label: "Kontoret" }],
   sides: {},
