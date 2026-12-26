@@ -1,8 +1,12 @@
-/* Kontoret: ordene i hallen, skiltene over dørene og panelet i hvert rom. Teksten på skilt og i
+/* Kontoret: ordene i hallen, dørene og panelet i hvert rom. Navnene på dørene og teksten i
    rommene står i data/kontor.js. Under kontoret gjelder components/innhold/innhold.css. */
 .journey-main.journey-main { --journey-beat: 100svh; --journey-shade: 0%; --journey-shade-foot: 0%; --blaa: #1f4fd8; --blekk: #14181f; --dus: #4a5464; }
+/* Netlify legger sitt eget merke nederst til høyre på gratisplanen. På smale skjermer løftes knappene over det. */
+@media (max-width: 1100px) { body:has(#nl-badge-frame) { --merke: 3.4rem; } body:has(#nl-badge-frame) .site-footer { padding-bottom: 5rem; } }
 .journey-main.journey-main[data-live]::before, .journey-main.journey-main::after { content: none; }
 .journey-main .journey-beat.journey-beat { justify-content: flex-start; align-items: center; min-height: 100svh; padding: clamp(5rem, 11.5vh, 8rem) var(--gutter) 0; }
+/* Siden er lang nok til å rulle fra hallen og gjennom de seks rommene (kontor/rull.js). */
+.journey-root:not([data-flat]) .journey-main .journey-beat.journey-beat { min-height: calc(100svh + 6 * 115svh); }
 .journey-main .journey-panel--hero { position: relative; inset: auto; z-index: 1; width: 100%; max-width: 56rem; margin: 0 auto; padding: 0; text-align: center; color: #fff; pointer-events: none; transition: opacity 0.35s, visibility 0.35s; }
 .journey-main .journey-panel--hero a { pointer-events: auto; }
 .journey-main .journey-panel--hero h1 { max-width: none; margin: 0; font-size: clamp(2rem, min(3.7vw, 6.4vh), 3.9rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
@@ -11,21 +15,19 @@
 :is([data-rom], [data-gar]) .journey-panel--hero { visibility: hidden; opacity: 0; }
 
 .omvisning { position: fixed; inset: 0; pointer-events: none; }
+.journey-root:not([data-flat]) { --bunn: 1.2rem; }
 .omv-hall { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; touch-action: pan-y; }
 [data-rom] .omv-hall { pointer-events: none; }
 .omv-flate { position: absolute; top: 0; left: 0; visibility: hidden; padding: 0; border: 0; background: none; cursor: pointer; }
 .omv-flate[data-vis] { visibility: visible; }
-.skilt { position: absolute; top: 0; left: 0; visibility: hidden; min-height: 2.5rem; padding: 0 0.95rem; border: 0; border-radius: 0.4rem; background: #fff; color: var(--blekk); font: 650 clamp(0.92rem, 1.1vw, 1.1rem) var(--body); white-space: nowrap; cursor: pointer; opacity: 0; box-shadow: 0 1px 2px rgb(14 17 23 / 0.2), 0 6px 18px rgb(14 17 23 / 0.16); transition: opacity 0.3s, background-color 0.18s, color 0.18s; }
-.skilt[data-vis] { visibility: visible; opacity: 1; }
-.skilt--pult { background: var(--blaa); color: #fff; }
-.skilt:hover, .omv-hall:has(.omv-flate:nth-child(1):hover) .skilt:nth-child(7), .omv-hall:has(.omv-flate:nth-child(2):hover) .skilt:nth-child(8), .omv-hall:has(.omv-flate:nth-child(3):hover) .skilt:nth-child(9), .omv-hall:has(.omv-flate:nth-child(4):hover) .skilt:nth-child(10), .omv-hall:has(.omv-flate:nth-child(5):hover) .skilt:nth-child(11), .omv-hall:has(.omv-flate:nth-child(6):hover) .skilt:nth-child(12) { background: var(--blekk); color: #fff; }
+.omv-flate:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
-.oversikt { position: absolute; bottom: max(1.1rem, env(safe-area-inset-bottom)); left: 50%; display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 1px 2px rgb(14 17 23 / 0.16), 0 10px 30px rgb(14 17 23 / 0.16); translate: -50% 0; pointer-events: auto; }
+.oversikt { position: absolute; bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + var(--merke, 0rem)); left: 50%; display: flex; gap: 0.25rem; padding: 0.3rem; border-radius: 0.7rem; background: rgb(255 255 255 / 0.94); box-shadow: 0 1px 2px rgb(14 17 23 / 0.16), 0 10px 30px rgb(14 17 23 / 0.16); translate: -50% 0; pointer-events: auto; }
 .oversikt button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 0.45rem; background: none; color: var(--blekk); font: 600 1rem var(--body); white-space: nowrap; cursor: pointer; transition: background-color 0.18s; }
 .oversikt button:hover { background: #e3e9f7; }
 .oversikt button[aria-current] { background: var(--blaa); color: #fff; }
 
-.rom { position: absolute; top: 4.9rem; right: var(--gutter); bottom: 5.2rem; width: clamp(23rem, 34vw, 30rem); height: fit-content; max-height: calc(100svh - 10.1rem); margin: auto 0; padding: 1.6rem 1.9rem 1.7rem; overflow-y: auto; overscroll-behavior: contain; border-radius: 0.9rem; background: #fff; color: var(--blekk); outline: none; pointer-events: auto; box-shadow: 0 2px 6px rgb(14 17 23 / 0.14), 0 24px 60px rgb(14 17 23 / 0.24); animation: rom-inn 0.5s 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.rom { position: absolute; top: 4.9rem; right: var(--gutter); bottom: 5.2rem; width: clamp(23rem, 34vw, 30rem); height: fit-content; max-height: calc(100svh - 10.1rem); margin: auto 0; padding: 1.6rem 1.9rem 1.7rem; overflow-y: auto; border-radius: 0.9rem; background: #fff; color: var(--blekk); outline: none; pointer-events: auto; box-shadow: 0 2px 6px rgb(14 17 23 / 0.14), 0 24px 60px rgb(14 17 23 / 0.24); animation: rom-inn 0.45s var(--rom-vent, 0s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @keyframes rom-inn { from { opacity: 0; transform: translateX(1.5rem); } }
 .rom :is(h2, h3, p, ul) { margin: 0; }
 .rom h2 { padding-right: 2.8rem; font-size: clamp(1.7rem, 2.4vw, 2.3rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
@@ -44,7 +46,7 @@
 .rom-lukk svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
 /* Vertene: knappen som starter samtalen, og panelet med det de sier. */
-.vert-start, .vert { position: absolute; bottom: 5.4rem; left: var(--gutter); pointer-events: auto; border-radius: 0.9rem; background: #fff; color: var(--blekk); box-shadow: 0 2px 6px rgb(14 17 23 / 0.16), 0 14px 40px rgb(14 17 23 / 0.26); }
+.vert-start, .vert { position: absolute; bottom: calc(var(--bunn, 5.4rem) + var(--merke, 0rem)); left: var(--gutter); pointer-events: auto; border-radius: 0.9rem; background: #fff; color: var(--blekk); box-shadow: 0 2px 6px rgb(14 17 23 / 0.16), 0 14px 40px rgb(14 17 23 / 0.26); }
 .vert-start { display: flex; align-items: center; gap: 0.85rem; min-height: 4rem; padding: 0.55rem 1.15rem 0.55rem 0.65rem; border: 0; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.18s; }
 .vert-start:hover { background: #e3e9f7; }
 .vert-start b { display: block; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
@@ -90,7 +92,7 @@
 @media (max-height: 620px) and (orientation: landscape) {
   .journey-main .journey-beat.journey-beat { padding-top: 4.4rem; }
   .journey-main .journey-panel--hero .journey-lede { display: none; }
-  .rom { top: 4.2rem; bottom: 1rem; max-height: calc(100svh - 5.2rem); padding: 1.2rem 1.4rem; }
+  .rom { top: 4.2rem; bottom: calc(1rem + var(--merke, 0rem)); max-height: calc(100svh - 5.2rem - var(--merke, 0rem)); padding: 1.2rem 1.4rem; }
   [data-rom] .oversikt { display: none; }
 }
 
@@ -104,11 +106,11 @@
   .oversikt { right: var(--gutter); left: var(--gutter); display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0; background: none; box-shadow: none; translate: none; }
   .oversikt button { padding: 0 0.6rem; background: #fff; font-size: 0.97rem; box-shadow: 0 1px 2px rgb(14 17 23 / 0.2), 0 4px 14px rgb(14 17 23 / 0.14); }
   [data-rom] .oversikt { display: none; }
-  .rom { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 58svh; margin: 0; padding: 1.4rem var(--gutter) max(1.4rem, env(safe-area-inset-bottom)); border-radius: 1.1rem 1.1rem 0 0; }
+  .rom { top: auto; right: 0; bottom: 0; left: 0; width: auto; max-height: 58svh; margin: 0; padding: 1.4rem var(--gutter) calc(max(1.4rem, env(safe-area-inset-bottom)) + var(--merke, 0rem)); border-radius: 1.1rem 1.1rem 0 0; }
   @keyframes rom-inn { from { opacity: 0; transform: translateY(2rem); } }
   /* Vertene over knappene i hallen, og som en smal stripe over panelet i rommene. */
-  .vert-start { right: var(--gutter); bottom: 11.4rem; }
-  .vert { right: var(--gutter); bottom: 4.9rem; width: auto; }
+  .vert-start { right: var(--gutter); bottom: calc(var(--bunn, 11.4rem) + var(--merke, 0rem)); }
+  .vert { right: var(--gutter); bottom: calc(var(--bunn, 4.9rem) + var(--merke, 0rem)); width: auto; }
   .omvisning:has(.vert) .oversikt { display: flex; right: 0; left: 0; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .omvisning:has(.vert) .oversikt button { flex: none; padding: 0 0.9rem; }
   [data-rom] .omvisning.omvisning .oversikt { display: none; }
@@ -123,14 +125,13 @@
   [data-rom] .vert .vert-tekst { min-height: 0; margin: 0 !important; font-size: 1rem; line-height: 1.35; }
 }
 @media (min-width: 600px) and (orientation: portrait) { .oversikt { grid-template-columns: repeat(3, 1fr); } }
-/* Telefon på tvers: skiltene får ikke plass, men dørene kan trykkes på, og rommene står nederst. */
+/* Telefon på tvers. */
 @media (max-height: 480px) and (orientation: landscape) {
-  .skilt { display: none; }
   .journey-main .journey-beat.journey-beat { padding-top: 4rem; }
   .journey-main .journey-panel--hero h1 { font-size: 1.45rem; }
-  .oversikt { bottom: 0.5rem; max-width: calc(100vw - 1rem); }
+  .oversikt { bottom: calc(0.5rem + var(--merke, 0rem)); max-width: calc(100vw - 1rem); }
   .oversikt button { padding: 0 0.55rem; font-size: 0.85rem; }
-  .vert-start, .vert { bottom: 3.9rem; }
+  .vert-start, .vert { bottom: calc(var(--bunn, 3.9rem) + var(--merke, 0rem)); }
   .vert-start { min-height: 3rem; padding: 0.3rem 0.8rem 0.3rem 0.4rem; }
   .vert-start small { display: none; }
   .vert header { position: absolute; top: 0.35rem; right: 0.4rem; }
@@ -139,7 +140,7 @@
   .vert .vert-tekst { min-height: 1.4em; margin: 0 !important; padding-right: 6rem; font-size: 0.95rem; }
   [data-rom] :is(.vert, .vert-start) { bottom: 0.8rem; }
 }
-.journey-root[data-flat] .rom { animation-delay: 0s; }
+[data-trykket] .journey-root:not([data-flat]) .rom { --rom-vent: 1.5s; }
 @media (prefers-reduced-motion: reduce) { .rom.rom { animation: none; } }
 
 [data-over-innhold] .omvisning { visibility: hidden; }
@@ -147,4 +148,4 @@
 [data-dekket] .journey-backdrop { visibility: hidden; }
 /* Taket i hallen er mørkt nok i seg selv bak menyen. */
 html:not([data-over-innhold]) body .site-header.site-header::before { content: none; }
-[data-rom]:not([data-over-innhold]) .site-header.site-header { background: rgb(14 17 23 / 0.82); }
+:is([data-rom], [data-gar]):not([data-over-innhold]) .site-header.site-header { background: rgb(14 17 23 / 0.82); }

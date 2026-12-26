@@ -1,13 +1,14 @@
 "use client"
 
-// Omvisningen i kontoret: skiltene over dørene, oversikten over rommene nederst, og panelet som
-// forteller hva slags hjelp man får i rommet man står i. Alt virker også der 3D ikke kan tegnes.
+// Omvisningen i kontoret: dørene man kan trykke på, og panelet som forteller hva slags hjelp man får i
+// rommet man står i. Navnene står på dørene (Kontor.js). Der 3D ikke kan tegnes, er rommene knapper i stedet.
 import { useEffect, useRef } from "react"
 import { ROM, rom } from "@/data/kontor"
 import { useModus } from "@/components/site/modus"
-import { stirScene } from "../store"
+import { getRide, stirScene } from "../store"
 import Vertene from "../verter/Vertene"
-import { DRA, FLATE, PEKER, SKILT, gaTil, hvor, useBesok } from "./besok"
+import { DRA, FLATE, PEKER, erI, gaTil, hvor, useBesok } from "./besok"
+import { folgRullingen } from "./rull"
 
 const HASH = "#rom-"
 const inn = (kart, id) => (element) => (element ? kart.set(id, element) : kart.delete(id))
@@ -24,31 +25,36 @@ export default function Omvisning() {
   const panel = useRef(null)
   const valgt = her && rom(her)
 
+  const trykket = useRef(false)
   const velg = (id) => () => {
     PEKER.id = null
-    window.scrollTo({ top: 0, behavior: "instant" })
+    trykket.current = true
     gaTil(id)
   }
   const ut = () => {
-    // Tastaturet står igjen på rommet man kom fra.
-    document.querySelector(".oversikt [aria-current]")?.focus({ preventScroll: true })
+    const kom = hvor()
     gaTil(null)
+    // Tastaturet står igjen på døra man kom fra, når den synes.
+    const igjen = () => {
+      const dor = document.querySelector(`[data-dor="${kom}"]`)
+      if (dor?.checkVisibility({ visibilityProperty: true })) dor.focus({ preventScroll: true })
+    }
+    setTimeout(igjen, 3600)
   }
 
   // Adressen følger rommet, så en avdeling kan deles som lenke.
   useEffect(() => {
     const les = () => {
       const id = window.location.hash.startsWith(HASH) ? window.location.hash.slice(HASH.length) : null
-      if (id && rom(id)) {
-        window.scrollTo({ top: 0, behavior: "instant" })
-        gaTil(id)
-      }
+      if (id && rom(id)) gaTil(id)
     }
+    const slutt = folgRullingen()
     les()
     window.addEventListener("hashchange", les)
     return () => {
       window.removeEventListener("hashchange", les)
-      gaTil(null)
+      slutt()
+      erI(null)
     }
   }, [])
   useEffect(() => {
@@ -59,10 +65,13 @@ export default function Omvisning() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url)
     if (!her) return undefined
     panel.current?.scrollTo({ top: 0 })
-    panel.current?.focus({ preventScroll: true })
+    // Den som ruller, beholder tastaturet på siden, så piltastene går videre til neste rom.
+    document.documentElement.toggleAttribute("data-trykket", trykket.current)
+    if (trykket.current) panel.current?.focus({ preventScroll: true })
+    trykket.current = false
     const tast = (event) => event.key === "Escape" && ut()
-    // Den som ruller videre ned på siden, har gått ut av rommet.
-    const rull = () => window.scrollY > window.innerHeight * 0.35 && gaTil(null)
+    // Uten 3D er kontoret ett bilde, og den som ruller videre, har gått ut av rommet.
+    const rull = () => getRide().flat && window.scrollY > window.innerHeight * 0.35 && erI(null)
     window.addEventListener("keydown", tast)
     window.addEventListener("scroll", rull, { passive: true })
     return () => {
@@ -90,18 +99,13 @@ export default function Omvisning() {
   const tekst = valgt?.[who]
   return (
     <div className="omvisning">
-      <div className="omv-hall" onPointerDown={ned} onPointerMove={dra} onPointerUp={slipp} onPointerCancel={slipp} aria-hidden="true">
-        {ROM.map(({ id }) => (
-          <button key={id} type="button" tabIndex={-1} className="omv-flate" ref={inn(FLATE, id)} onClick={velg(id)} onPointerEnter={pek(id)} onPointerLeave={pek(null)} />
-        ))}
+      <div className="omv-hall" onPointerDown={ned} onPointerMove={dra} onPointerUp={slipp} onPointerCancel={slipp}>
         {ROM.map((ett) => (
-          <button key={ett.id} type="button" tabIndex={-1} className={`skilt skilt--${ett.slag === "pult" ? "pult" : "dor"}`} ref={inn(SKILT, ett.id)} onClick={velg(ett.id)} onPointerEnter={pek(ett.id)} onPointerLeave={pek(null)}>
-            {ett.slag === "pult" ? "Se tilbudene" : ett[who].navn}
-          </button>
+          <button key={ett.id} type="button" className="omv-flate" data-dor={ett.id} aria-label={ett.slag === "pult" ? "Se tilbudene" : `Gå inn til ${ett[who].navn}`} ref={inn(FLATE, ett.id)} onClick={velg(ett.id)} onPointerEnter={pek(ett.id)} onPointerLeave={pek(null)} />
         ))}
       </div>
 
-      <nav className="oversikt" aria-label="Rom på kontoret">
+      <nav className="oversikt without-scene" aria-label="Rom på kontoret">
         {ROM.map((ett) => (
           <button key={ett.id} type="button" aria-current={her === ett.id ? "true" : undefined} onClick={velg(ett.id)} onPointerEnter={pek(ett.id)} onPointerLeave={pek(null)}>
             {ett.slag === "pult" ? "Tilbud" : ett[who].navn}
@@ -129,7 +133,7 @@ export default function Omvisning() {
             </ul>
           )}
           <p className="rom-valg">
-            <a className="btn g" href={tekst.lenke[1]} data-gjelder={tekst.lenke[2]} onClick={() => gaTil(null)}>{tekst.lenke[0]}</a>
+            <a className="btn g" href={tekst.lenke[1]} data-gjelder={tekst.lenke[2]}>{tekst.lenke[0]}</a>
             <button type="button" className="rom-neste" onClick={velg(neste.id)}>Neste: {neste[who].navn}</button>
           </p>
         </aside>

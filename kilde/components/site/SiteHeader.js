@@ -53,7 +53,7 @@ export default function SiteHeader() {
   }, [])
 
   const knapp = (id, navn) => (
-    <button type="button" aria-pressed={modus === id} onClick={() => { settModus(id); window.scrollTo({ top: 0 }) }}>{navn}</button>
+    <button type="button" aria-pressed={modus === id} onClick={() => { settModus(id); if (!document.documentElement.hasAttribute("data-rom")) window.scrollTo({ top: 0 }) }}>{navn}</button>
   )
   return (
     <header className="site-header">

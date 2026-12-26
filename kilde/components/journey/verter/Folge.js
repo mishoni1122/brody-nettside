@@ -7,8 +7,8 @@ import * as THREE from "three"
 import { VERTER } from "@/data/verter.mjs"
 import { getRide, holdAsset, stirScene } from "../store"
 import { hvor } from "../kontor/besok"
-import { paVei } from "../kontor/gange"
-import { HALLPLASS, ROMPLASS, ROMPLASS_HOY, ROOMS, inRoom } from "../kontor/plan"
+import { iHallen, paVei } from "../kontor/gange"
+import { HALLPLASS, ROMPLASS, ROMPLASS_HOY, ROOMS, TILSIDE, inRoom } from "../kontor/plan"
 import { samtale } from "./samtale"
 import { hentVerter } from "./Vert"
 
@@ -50,17 +50,22 @@ export default function Folge({ rundt, lite }) {
     if (snakker) stirScene()
     for (const vert of flokk.verter) {
       const hall = HALLPLASS[vert.id]
-      const hjemme = hoy ? hall.atHoy : hall.at // på en stående skjerm er det smalere
+      // På en stående skjerm er det smalere.
+      const hjemme = !her && !iHallen() ? TILSIDE[vert.id] : hoy ? hall.atHoy : hall.at
       const mitt = her && VERTER[vert.id].rom.includes(her)
-      const region = her ? (mitt ? her : null) : "hall"
+      const region = !her || (her === "pult" && !mitt) ? "hall" : mitt ? her : null
       if (vert.region === undefined) vert.sett(hjemme, "hall")
       // Bytter plass mens øyet er på vei, og kommer gående inn bak den besøkende.
       if (region !== vert.region && (!paVei() || (region === "hall" && !vert.region))) {
         if (region === null) vert.region = null
-        else if (region === "hall") {
+        // Mellom pulten og hallen er det bare noen skritt, og de går mens den besøkende ser på.
+        else if (!still && ((region === "hall" && vert.region === "pult") || (region === "pult" && vert.region === "hall"))) {
+          vert.region = region
+          if (region === "pult") ({ at: vert.maal, vis: vert.vis } = plass(her, hoy))
+        } else if (region === "hall") {
           // Den som var med inn, kommer gående ut igjen.
           const dor = !still && ROOMS[vert.region] && inRoom(vert.region, [0, 0, 1.2])
-          vert.sett(dor ? [dor[0], dor[2]] : hjemme, "hall")
+          vert.sett(dor && iHallen() ? [dor[0], dor[2]] : hjemme, "hall")
         }
         else {
           const { at, vis } = plass(her, hoy)

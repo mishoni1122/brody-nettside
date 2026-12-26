@@ -169,15 +169,27 @@ const TEGN = {
   },
 }
 
+// Navnet på en dør, så stort det får plass på én linje.
+const DORER = ["kunder", "regnskap", "moterom", "salg", "oppsett"]
+function dor(one, id, who) {
+  const { navn } = rom(id)[who]
+  one.pen.clearRect(0, 0, one.wide, one.high)
+  if (id === "moterom") one.rens(BLUE)
+  one.pen.font = `700 100px ${face()}`
+  const size = Math.min(178, (100 * one.wide * 0.95) / one.pen.measureText(navn).width)
+  one.ord(navn, one.wide / 2, one.high / 2 + size * 0.35, size, { weight: 700, color: "#ffffff", align: "center" })
+}
+
 export function lagSkjermer(changed) {
-  const alle = Object.fromEntries(Object.keys(TEGN).map((id) => [id, lerret(1280, 720)]))
+  const alle = Object.fromEntries([...Object.keys(TEGN).map((id) => [id, lerret(1280, 720)]), ...DORER.map((id) => [`dor-${id}`, lerret(1024, 256)])])
   let who = "b"
   let borte = false
   const draw = () => {
     if (borte) return
     for (const [id, one] of Object.entries(alle)) {
       one.pen.textBaseline = "alphabetic"
-      TEGN[id](one, who)
+      if (TEGN[id]) TEGN[id](one, who)
+      else dor(one, id.slice(4), who)
       one.texture.needsUpdate = true
     }
     changed()

@@ -19,7 +19,7 @@ function panel(key) {
           return (
             <div key={who} className={`ord for-${who}`}>
               <h1>{title}</h1>
-              <p className="journey-lede">{lede}</p>
+              <p className="journey-lede">{lede} <span className="with-scene">Rull for å gå fra kontor til kontor, eller trykk på en dør.</span></p>
             </div>
           )
         })}

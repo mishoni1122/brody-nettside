@@ -58,13 +58,7 @@ export function stand(id, tall) {
     : { front, pos: inRoom(id, [x, 1.6, -0.12]), look: inRoom(id, [x + wide * 0.36, 1.12, -deep]), fov: 58 }
 }
 
-// Hva skiltet over hver dør er festet til.
-export const PIN = {
-  pult: [-0.35, 3.28, 0.25],
-  moterom: [3.2, 2.72, 0.15],
-  ...Object.fromEntries(["kunder", "regnskap", "salg", "oppsett"].map((id) => [id, inRoom(id, [0, DOOR.high + 0.3, 0.16])])),
-}
-// Og flaten som kan trykkes på: [bredde, høyde] rundt midten av døra.
+// Flaten på hver dør som kan trykkes på: [bredde, høyde] rundt midten av døra.
 export const DOORS = {
   pult: { at: [-0.35, 1.75, 0.3], size: [3.2, 2.2] },
   moterom: { at: [3.2, 1.3, 0.1], size: [2.9, 2.6] },
@@ -79,6 +73,8 @@ export const HALLPLASS = {
   sara: { at: [1.32, 4.3], atHoy: [1.25, 4.3], fram: [1.8, 8.2], framHoy: [0.35, 7.4] },
   ingrid: { at: [3.9, 4.6], atHoy: [-1.34, 3.8], fram: [2.3, 8.2], framHoy: [0.35, 7.4] },
 }
+// Der de slipper den besøkende forbi, når veien går fra rom til rom.
+export const TILSIDE = { jonas: [-0.95, 3.35], sara: [0.35, 3.3], ingrid: [4.55, 3.1] }
 export const ROMPLASS = {
   pult: { at: [-1.2, 3.4], vis: "vis" },
   kunder: { at: [-0.84, -2.2], vis: "vis" },

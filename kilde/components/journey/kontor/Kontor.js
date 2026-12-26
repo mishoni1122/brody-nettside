@@ -1,16 +1,16 @@
 "use client"
 
-// Det i kontoret som rører seg eller skifter: dørene, glassveggen, bildene på skjermer og tavler, og
-// skiltene (vanlige knapper) som holdes på plass over dørene.
+// Det i kontoret som rører seg eller skifter: dørene, glassveggen, bildene på skjermer og tavler,
+// navnene på dørene, og de usynlige knappene som ligger over dem.
 import { useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useLayoutEffect, useState } from "react"
 import * as THREE from "three"
 import { useModus } from "@/components/site/modus"
 import { getRide, holdAsset, stirScene } from "../store"
-import { FLATE, PEKER, SKILT, hvor } from "./besok"
-import { foran, her, paVei } from "./gange"
+import { FLATE, PEKER, hvor } from "./besok"
+import { gjennom, paVei } from "./gange"
 import { hentBygg } from "./Bygg"
-import { BOARDS, DOOR, DOORS, PIN, ROOMS, SCREEN, inRoom } from "./plan"
+import { BOARDS, DOOR, DOORS, ROOMS, SCREEN, inRoom } from "./plan"
 import { lagSkjermer } from "./skjermer"
 import Folge from "../verter/Folge"
 
@@ -70,6 +70,14 @@ function lag(bygg) {
   }
 
   const skjermer = keep(lagSkjermer(stirScene))
+  // Navnet på døra, slik det står på et ekte kontor: hvite bokstaver øverst på dørbladet, og et blått felt på glassdøra.
+  for (const id of Object.keys(ROOMS)) {
+    const glass = id === "moterom"
+    const navn = keep(new THREE.MeshBasicMaterial({ map: skjermer.bilder[`dor-${id}`], transparent: !glass, depthWrite: glass, color: new THREE.Color(0.8, 0.8, 0.8) }))
+    const [wide, x] = glass ? [GLASS_DOOR.wide - 0.08, GLASS_DOOR.wide / 2] : [1.1, LEAF / 2]
+    const y = glass ? 1.95 : DOOR.high - 0.155
+    plane([x - wide / 2, x + wide / 2, y - wide / 8, y + wide / 8], glass ? 0.004 : 0.032, navn, doors[id].hinge.children[1])
+  }
   const show = (id, [wide, high], at, turn, shine) => {
     const mesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(wide, high)), keep(new THREE.MeshBasicMaterial({ map: skjermer.bilder[id], color: new THREE.Color(shine, shine, shine) })))
     mesh.position.set(...at)
@@ -114,30 +122,21 @@ export default function Kontor({ lite }) {
     const here = hvor()
     const { still } = getRide()
     for (const [id, door] of Object.entries(office.doors)) {
-      const near = foran(id, her())
       // Åpen for den som er på vei inn, inne, eller ikke helt ute igjen. På gløtt under pekeren.
-      const inside = near < 0.9 && near > -5 && Math.hypot(her()[0] - ROOMS[id].at[0], her()[2] - ROOMS[id].at[1]) < 5 && (paVei() || here === id)
-      const goal = here === id || inside ? 1 : PEKER.id === id ? 0.16 : 0
+      const goal = here === id || gjennom(id) ? 1 : PEKER.id === id ? 0.16 : 0
       if (Math.abs(goal - door.open) < 0.001) continue
-      door.open = still ? goal : door.open + (goal - door.open) * (1 - Math.exp(-Math.min(delta, 0.05) * 3.4))
+      door.open = still ? goal : door.open + (goal - door.open) * (1 - Math.exp(-Math.min(delta, 0.05) * (paVei() ? 6 : 3.4)))
       if (Math.abs(goal - door.open) < 0.002) door.open = goal
       door.hinge.rotation.y = door.open * door.most
       stirScene()
     }
 
-    // Skiltene og flatene man kan trykke på.
+    // Flatene man kan trykke på.
     const shown = !here && !paVei()
     if (document.documentElement.hasAttribute("data-gar") === shown) document.documentElement.toggleAttribute("data-gar", !shown)
     const project = (at) => {
       spot.set(...at).project(camera)
       return [(spot.x * 0.5 + 0.5) * size.width, (0.5 - spot.y * 0.5) * size.height, spot.z < 1]
-    }
-    for (const [id, sign] of SKILT) {
-      const [x, y, front] = project(PIN[id])
-      const half = sign.offsetWidth / 2
-      const on = shown && front && x > half + 4 && x < size.width - half - 4
-      sign.toggleAttribute("data-vis", on)
-      if (on) sign.style.transform = `translate(${(x - half).toFixed(1)}px, ${(y - sign.offsetHeight).toFixed(1)}px)`
     }
     for (const [id, area] of FLATE) {
       const { at, size: [wide, high] } = DOORS[id]

@@ -1,73 +1,86 @@
-// Turen gjennom kontoret: når den besøkende velger en avdeling, går øyet fra der det er, fram til
-// døra og inn. Ruta er en myk kurve gjennom noen få punkter, og tar to til tre sekunder.
-import * as THREE from "three"
+// Øyet i kontoret. Det følger rullingen fra sted til sted (rull.js), eller går rett til et rom når
+// noen trykker på en dør. Selve veien står i rute.js.
 import { getRide, stirShadows } from "../store"
-import { DRA, hvor } from "./besok"
-import { ROOMS, stand } from "./plan"
+import { DRA, HOPP, erI } from "./besok"
+import { HUB, HUB_TALL, stand } from "./plan"
+import { HVILE, REKKE, RULL, SISTE } from "./rull"
+import { paRuta, rundt, rute } from "./rute"
 
-const HALL = [0.4, 1.95, 6.2] // midt i hallen, på vei fra et rom til et annet
-const tur = { id: null, tall: null, share: 1, time: 1, pos: null, look: null, fov: [47, 47], ute: true }
-export const paVei = () => tur.share < 1
+const FART = 0.45 // steder i sekundet, når rullingen er like foran
+const tur = { share: 1, time: 1, vei: null, id: null }
+const rull = { s: 0, fra: 0, way: 0, hvile: true }
+let sett = 0 // det siste trykket som er tatt med
+const last = { pos: HUB.pos, look: HUB.look, fov: HUB.fov }
 
-// Hvor langt et punkt er foran døra til et rom, i meter (under null er inne i rommet).
-export function foran(id, [x, , z]) {
-  const room = ROOMS[id]
-  if (!room) return 9
-  return (x - room.at[0]) * Math.sin(room.turn) + (z - room.at[1]) * Math.cos(room.turn)
+export const paVei = () => tur.share < 1 || !rull.hvile
+export const her = () => last.pos
+// Om øyet er i hallen eller på vei dit, og ikke bare krysser den mellom to rom.
+export const iHallen = () => (tur.share < 1 ? tur.id === null : rull.fra === 0)
+// Om døra til et rom skal stå åpen for den som er på vei gjennom den.
+export const gjennom = (id) => {
+  if (tur.share < 1) return tur.id === id || rundt(last.pos) === id
+  return !rull.hvile && ((REKKE[rull.fra] === id && rull.way < 0.6) || (REKKE[rull.fra + 1] === id && rull.way > 0.45))
 }
-const curve = (points) => new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)), false, "centripetal")
-const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
-const spot = new THREE.Vector3()
-const last = { pos: [0, 0, 0], look: [0, 0, 0], fov: 47, any: false }
 
-function route(from, id, hub, tall) {
-  const goal = id ? stand(id, tall) : hub
-  const points = [{ pos: last.pos.slice(), look: last.look.slice() }]
-  if (from && ROOMS[from] && foran(from, last.pos) < 1.2) points.push(stand(from, tall).front)
-  if (from && id && ROOMS[from] && ROOMS[id]) {
-    const [a, c] = [stand(from, tall).front, stand(id, tall).front]
-    points.push({ pos: HALL.map((value, axis) => value * 0.5 + (a.pos[axis] + c.pos[axis]) * 0.25), look: a.look.map((value, axis) => (value + c.look[axis]) / 2) })
-  }
-  if (goal.front) points.push(goal.front)
-  points.push(goal)
-  // To punkter på samme sted gir kurven ingen retning der.
-  const list = points.filter((point, at) => !at || Math.hypot(...point.pos.map((value, axis) => value - points[at - 1].pos[axis])) > 0.05)
-  if (list.length < 2) list.push({ pos: goal.pos.map((value) => value + 0.001), look: goal.look })
-  Object.assign(tur, { pos: curve(list.map(({ pos }) => pos)), look: curve(list.map(({ look }) => look)), fov: [last.fov, goal.fov], share: 0 })
-  tur.time = Math.min(3.4, 1.1 + tur.pos.getLength() * 0.14)
+const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
+const myk = (x) => x * x * (3 - 2 * x)
+const stedet = (id, tall) => (id ? stand(id, tall) : tall ? HUB_TALL : HUB)
+const veier = new Map()
+const veiFra = (nr, tall) => {
+  const navn = nr + (tall ? "h" : "b")
+  if (!veier.has(navn)) veier.set(navn, rute(stedet(REKKE[nr], tall), REKKE[nr + 1], null, tall))
+  return veier.get(navn)
+}
+
+function start(id, tall) {
+  tur.vei = rute({ pos: last.pos.slice(), look: last.look.slice(), fov: last.fov }, id, stedet(null, tall), tall)
+  tur.id = id
+  tur.share = 0
+  tur.time = Math.min(3.4, 1.1 + tur.vei.pos.getLength() * 0.14)
+  rull.s = Math.max(0, REKKE.indexOf(id))
 }
 
 // Scenen spør for hvert bilde (journey.eye): skriver hvor øyet er og hva det ser på, gir vinkelen.
 export function eye(pos, look, fov, tall, delta) {
-  const ride = getRide()
-  const id = hvor()
-  const hub = { pos: pos.slice(), look: look.slice(), fov }
-  if (!last.any || tur.tall !== tall) Object.assign(tur, { tall, id, share: 1, from: null }), (last.any = true)
-  else if (tur.id !== id) {
-    route(tur.id, id, hub, tall)
-    tur.from = tur.id
-    tur.id = id
-    if (ride.still) tur.share = 1
+  const { still } = getRide()
+  const dt = Math.min(delta, 0.05)
+  const { mal, forbi } = RULL
+  if (sett !== HOPP.nr) {
+    sett = HOPP.nr
+    if (still) rull.s = Math.max(0, REKKE.indexOf(HOPP.id))
+    else start(HOPP.id, tall)
+  } else if (tur.share === 1 && !forbi) {
+    if (still) rull.s = Math.round(mal)
+    // Langt unna (en lenke eller rullefeltet) går det rett dit, uten innom hvert rom.
+    else if (Math.abs(mal - rull.s) > 1.7) start(REKKE[Math.round(mal)], tall)
+    else {
+      const bak = mal - rull.s
+      const steg = Math.min(Math.abs(bak) * (1 - Math.exp(-dt * 7)), FART * (1 + bak * bak) * dt)
+      rull.s = Math.abs(bak) < 1e-4 ? mal : rull.s + Math.sign(bak) * steg
+      if (bak) stirShadows()
+    }
   }
-  let wide = fov
+  let wide
   if (tur.share < 1) {
-    tur.share = Math.min(1, tur.share + Math.min(delta, 0.05) / tur.time)
-    const way = ease(tur.share)
-    // Blikket er litt foran føttene, så man ser mot døra før man går.
-    tur.pos.getPoint(way, spot).toArray(pos)
-    tur.look.getPoint(Math.min(1, way * 1.12), spot).toArray(look)
-    wide = tur.fov[0] + (tur.fov[1] - tur.fov[0]) * way
+    tur.share = Math.min(1, tur.share + dt / tur.time)
+    wide = paRuta(tur.vei, ease(tur.share), pos, look)
     stirShadows()
-  } else if (id) {
-    const goal = stand(id, tall)
-    for (let axis = 0; axis < 3; axis++) (pos[axis] = goal.pos[axis]), (look[axis] = goal.look[axis])
-    wide = goal.fov
+    rull.hvile = true
+    erI(forbi ? null : tur.id)
+  } else {
+    rull.fra = Math.min(SISTE - 1, Math.floor(rull.s))
+    const del = rull.s - rull.fra
+    const way = myk(Math.min(1, Math.max(0, (del - HVILE) / (1 - 2 * HVILE))))
+    wide = paRuta(veiFra(rull.fra, tall), way, pos, look)
+    rull.way = way
+    rull.hvile = (way < 0.001 || way > 0.999) && !forbi
+    erI(forbi || (way > 0.04 && way < 0.96) ? null : REKKE[rull.fra + (way < 0.5 ? 0 : 1)])
   }
   // Å se seg rundt i hallen, ved å dra sidelengs på en telefon.
-  if (id) DRA.mal = 0
+  if (rull.s > HVILE) DRA.mal = 0
   const left = DRA.mal - DRA.na
   if (Math.abs(left) > 1e-4) {
-    DRA.na += ride.still ? left : left * (1 - Math.exp(-delta * 9))
+    DRA.na += still ? left : left * (1 - Math.exp(-delta * 9))
     stirShadows()
   }
   if (DRA.na) {
@@ -80,5 +93,3 @@ export function eye(pos, look, fov, tall, delta) {
   last.fov = wide
   return wide
 }
-export const her = () => last.pos
-export const kommerFra = () => tur.from

@@ -3,10 +3,10 @@
 export const HOME_COPY = {
   b: {
     title: "Gratis AI-kurs som gir bedriften din timer tilbake hver uke",
-    lede: "Velkommen til kontoret vårt. Gå inn i en avdeling og se hva AI kan gjøre hos dere.",
+    lede: "Velkommen til kontoret vårt. Se hva AI kan gjøre hos dere.",
   },
   g: {
     title: "Fra idé til første kunde, med AI som medgründer",
-    lede: "Velkommen til kontoret vårt. Gå inn i en avdeling og se hva AI kan ta av grovarbeidet.",
+    lede: "Velkommen til kontoret vårt. Se hva AI kan ta av grovarbeidet.",
   },
 }

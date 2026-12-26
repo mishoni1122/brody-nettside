@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { SVAR, VERTER } from "@/data/verter.mjs"
 import { useModus } from "@/components/site/modus"
 import { asset } from "../asset"
-import { gaTil, hvor, useBesok } from "../kontor/besok"
+import { hvor, useBesok } from "../kontor/besok"
 import { paVei } from "../kontor/gange"
 import { avslutt, begynn, demp, fortell, gikk, kanLytte, lytt, settModus, sluttALytte, spor, svar, useSamtale } from "./samtale"
 
@@ -66,7 +66,7 @@ export default function Vertene() {
       </header>
       {hort && <p className="vert-hort"><span>Du:</span> {hort}</p>}
       <p className="vert-tekst" aria-live="polite">{lytter ? "Jeg hører etter … Nettleseren gjør talen din om til tekst." : feil || tekst || "Hva lurer du på?"}</p>
-      {lenke && !lytter && <a className="btn g" href={modus === "grunder" ? "#g-bestill" : "#bestill"} onClick={() => gaTil(null)}>Til skjemaet</a>}
+      {lenke && !lytter && <a className="btn g" href={modus === "grunder" ? "#g-bestill" : "#bestill"}>Til skjemaet</a>}
       <div className="vert-forslag">
         {knapper.map(({ id, kort }) => <button key={id} type="button" onClick={() => { setRekke((nr) => nr + 1); sluttALytte(); svar(id) }}>{kort}</button>)}
       </div>
